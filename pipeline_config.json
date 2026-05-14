@@ -1,0 +1,17 @@
+{
+  "api_url": "https://detect.roboflow.com",
+  "api_key": "DAxVZJ5aCHngmVKdueLo",
+  "input_folder": "./wrist_images",
+  "output_folder": "./wrist_results",
+  "heatmap_folder": "./wrist_results/heatmaps",
+  "workflow_id": "detect-count-and-visualize",
+  "workspace_name": "pasudes-workspace",
+  "output_file": "Wrist_Fracture_Diagnosis_Report.xlsx",
+  "metrics_file": "Wrist_Fracture_Metrics.json",
+  "ground_truth_file": null,
+  "risk": {
+    "high_threshold": 60.0,
+    "medium_threshold": 40.0,
+    "low_threshold": 0.01
+  }
+}

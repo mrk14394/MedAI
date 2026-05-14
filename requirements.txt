@@ -1,0 +1,6 @@
+inference-sdk
+numpy
+opencv-python
+openpyxl
+pandas
+

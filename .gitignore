@@ -1,0 +1,50 @@
+﻿# MedAI local environments
+venv/
+__pycache__/
+*.pyc
+
+# Desktop/system
+Desktop.ini
+*.log
+
+# Large dependencies and runtime bundles
+shared/pydeps/
+shared/pydeps_cuda/
+shared/runs/
+
+# Datasets and archives
+datasets/
+Wrist-Junk-1/
+X-ray-and-Mri-Detection-1/
+*.zip
+*.cache
+
+# Model weights and exports
+*.pt
+*.onnx
+*.engine
+
+# Generated outputs and reports
+brain_results/
+wrist_results/
+runs/
+images/
+labels/
+wrist_images/
+wrist_labels/
+*/outputs/
+*.xlsx
+*.json.bak
+
+# Local inputs
+wrist/inputs/
+tumor/inputs/
+
+# Notebook/cache artifacts
+.ipynb_checkpoints/
+
+# Embedded local repo
+medai/
+
+# Embedded local repo
+medai/

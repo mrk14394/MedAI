@@ -1,0 +1,26 @@
+{
+  "features": {
+    "hard_nms": false,
+    "soft_nms": false,
+    "weighted_box_fusion": false,
+    "calibration": false,
+    "uncertainty": false,
+    "explainability": true,
+    "dicom": false,
+    "debug": false
+  },
+  "postprocess": {
+    "confidence_threshold": 0.0,
+    "iou_threshold": 0.3,
+    "soft_nms_sigma": 0.5,
+    "soft_nms_score_threshold": 0.001,
+    "wbf_iou_threshold": 0.35,
+    "max_detections": 20
+  },
+  "calibration": {
+    "method": "temperature_scaling",
+    "temperature": 1.5,
+    "alpha": 1.0,
+    "beta": 0.0
+  }
+}
