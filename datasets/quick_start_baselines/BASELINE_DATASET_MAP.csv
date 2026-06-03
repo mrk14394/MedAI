@@ -1,0 +1,7 @@
+﻿baseline_name,task,priority,source_path,local_reference,notes
+brain_detection_primary,brain_detection,1,D:\Medical dataset\01_QUICK_START_BASELINES\MRI for Brain tumor with Bounding Boxed.zip,D:\MedAI+CHIRON\MedAI\datasets\brain_detection_yolov11,Best first serious brain baseline for detection/localization
+brain_detection_alt_small,brain_detection,2,D:\Medical dataset\01_QUICK_START_BASELINES\brain tumor detection.v1i.yolov11.zip,D:\MedAI+CHIRON\MedAI\datasets\brain_detection_yolov11,Small YOLO-style backup baseline
+wrist_detection_primary,wrist_detection,1,D:\Medical dataset\01_QUICK_START_BASELINES\Wrist-Junk.v1i.yolov11.zip,D:\MedAI+CHIRON\MedAI\datasets\wrist_dataset,Best first wrist/fracture detection baseline
+fracture_support_hbfmid,fracture_detection,2,D:\Medical dataset\01_QUICK_START_BASELINES\Human Bone Fractures Image Dataset (HBFMID).zip,D:\MedAI+CHIRON\MedAI\datasets\wrist_dataset,Useful support set after the first wrist run stabilizes
+medical5_reference,mixed_detection_reference,3,D:\Medical dataset\01_QUICK_START_BASELINES\medical 5.v1i.yolov11.zip,D:\MedAI+CHIRON\MedAI\datasets\medical5_dataset,Reference-only until outputs are clearly understood
+xray_binary_support,classification_support,3,D:\Medical dataset\01_QUICK_START_BASELINES\Xray Bone Fracture+Nofracture.zip,D:\MedAI+CHIRON\MedAI\datasets\brain_mri_classification,Simple support dataset not the main detection path
