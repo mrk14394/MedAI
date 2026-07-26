@@ -1,0 +1,143 @@
+# ============================================================
+# wrist_merged_v4 Fine-Tune Plan
+# Generated: 2026-06-10
+# Based on: wrist_merged_v3 failure analysis
+# ============================================================
+
+run_name: wrist_merged_v4
+
+# --- Base config changes from v3 ---
+base_model: D:\MedAI_Workspace\MedAI\shared\runs\detect\wrist_merged_v3\weights\best.pt
+# Fine-tune from v3 best weights (epoch 55), NOT from scratch
+# v3 used yolo11s.pt ImageNet init; v4 continues from learned fracture features
+
+data: D:\MedAI_Workspace\MedAI\datasets\wrist_merged_v3\data.yaml
+# NOTE: dataset cleaning recommended before launching v4 (see section below)
+
+epochs: 60
+# v3 plateaued at epoch 55 with patience=30 and ran until epoch 90
+# Fine-tuning from best.pt means useful range is much shorter; 60 is sufficient
+
+patience: 20
+# Tighter early stopping — plateau was detected at ~epoch 55-60 in v3
+
+imgsz: 768
+# Increase from v3's 640 → 768
+# Rationale: fracture bboxes are thin, high-aspect-ratio cortical breaks
+# mAP50-mAP50-95 gap of 0.40 indicates poor sub-pixel localization at 640px
+# 768 was the setting of the previous best model (wrist_yolo11s_recall_img768)
+
+batch: 6
+# Reduce from 8 to accommodate larger image size on single GPU
+
+optimizer: SGD
+# v3 used 'auto' (resolved to SGD but unconfirmed); make explicit
+momentum: 0.937
+weight_decay: 0.0005
+
+lr0: 0.001
+# Lower LR for fine-tune from existing weights (v3 used 0.01 from scratch)
+lrf: 0.01
+# Final LR = lr0 * lrf = 0.00001 — aggressive final decay for fine-tuning
+
+cos_lr: true
+warmup_epochs: 2
+# Shorter warmup — weights are already initialized
+
+# --- Loss weight adjustments to improve recall ---
+box: 9.0
+# Increase from v3 default 7.5 → 9.0
+# Forces model to be penalized more for missed localizations (bbox regression)
+# Addresses the large mAP50-mAP50-95 gap (0.40)
+
+cls: 0.3
+# Decrease from 0.5 → 0.3
+# v3 had P=0.891 vs R=0.820 (P-R gap +0.071)
+# Reducing cls weight reduces overconfidence penalty, allowing lower-threshold detections
+# Expected effect: recall improvement at cost of marginal precision drop
+
+# --- Augmentation adjustments ---
+# v3 augmentation was conservative (degrees=10, scale=0.3, no mixup, no copy_paste)
+# v4 targets recall improvement via harder augmentation to prevent missed detections
+
+degrees: 15.0
+# Increase from 10 → 15 (fractures at oblique angles are common failure mode)
+
+scale: 0.5
+# Increase from 0.3 → 0.5 (harder scale variation forces multi-scale robustness)
+
+translate: 0.15
+# Increase from 0.1 → 0.15
+
+shear: 3.0
+# Slight increase from 2.0
+
+flipud: 0.0
+# Keep at 0 — anatomical orientation matters for wrist X-rays
+
+fliplr: 0.5
+# Keep same
+
+mosaic: 1.0
+close_mosaic: 15
+# Reduce from 20 → 15 to allow final epochs without mosaic to stabilize
+
+mixup: 0.1
+# Enable mixup at low rate (was 0.0 in v3)
+# Improves generalization on underrepresented fracture types
+
+copy_paste: 0.1
+# Enable copy_paste at low rate (was 0.0 in v3)
+# Synthesizes additional fracture instances in background-heavy crops
+
+hsv_h: 0.01
+# Slight increase from 0.005 (X-ray contrast variation)
+hsv_s: 0.3
+# Increase from 0.2
+hsv_v: 0.4
+# Increase from 0.3
+
+erasing: 0.3
+# Enable random erasing (was 0.0 in v3)
+# Simulates partial occlusion / casting / splint artifacts
+
+# --- Multi-scale training ---
+multi_scale: 0.5
+# Enable (was 0.0 in v3)
+# Trains across [640*0.5, 640*1.5] resolution range — improves IoU on thin fracture lines
+
+# --- Dataset cleaning recommendations (do before training) ---
+# Priority 1: Address P-R gap (P=0.891, R=0.820, gap=+0.071)
+#   - Review false negatives from: runs/detect/wrist_yolo11s_recall_img768_clinical_review/
+#   - Audit labels on low-contrast/oblique/pediatric fractures — common FN patterns
+#   - Check for any partially-labeled images (fracture visible but not annotated)
+#
+# Priority 2: Background / normal class balance
+#   - Current dataset: only 12 background images out of ~2500 (0.5%)
+#   - Add minimum 300 normal wrist X-rays with empty label files
+#   - Critical for reducing FP rate at low confidence thresholds
+#   - Source: MURA dataset (Stanford) or BoneAge public sets
+#
+# Priority 3: Annotation quality
+#   - Verify bbox tightness around fracture lines (loose boxes inflate mAP50-95 gap)
+#   - Remove any duplicate images between train/val splits (data leakage risk)
+#   - Flag low-quality images (motion blur, extreme over/under exposure)
+
+# --- Expected improvement targets (v4 over v3) ---
+# Recall: 0.820 → 0.850+ (primary target, critical for clinical screening)
+# mAP50-95: 0.499 → 0.530+ (tighter bbox from imgsz 768 + box loss increase)
+# mAP50: maintain 0.895+
+# Precision: acceptable minor drop to 0.880 if recall improves
+
+# --- Architecture note ---
+# Keep YOLO11s. Do not upgrade to YOLO11m yet.
+# mAP50=0.899 is model-capacity-adequate; bottleneck is data quality and augmentation.
+# Revisit YOLO11m only if v4 hits ceiling with augmentation improvements.
+
+# --- Clinical operating point recommendation (from WRIST_MODEL_NOTES.md) ---
+# For screening (minimize missed fractures):
+#   conf=0.01  → FNR=5.25%, FN=16, FP=687  (high sensitivity mode)
+#   conf=0.005 → FNR=3.61%, FN=11, FP=1046 (maximum sensitivity mode)
+# For balanced review:
+#   conf=0.25  → FNR=14.4%, FN=44, FP=65   (clean output, some missed)
+# Target for v4: at conf=0.25, achieve FNR < 10% (FN < 31 instances)

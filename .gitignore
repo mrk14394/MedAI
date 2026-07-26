@@ -12,8 +12,11 @@ shared/pydeps/
 shared/pydeps_cuda/
 shared/runs/
 
-# Datasets and archives
-datasets/
+# Datasets and archives (retain provenance registry, never raw data)
+datasets/*
+!datasets/registry/
+!datasets/registry/**
+datasets/raw/
 Wrist-Junk-1/
 X-ray-and-Mri-Detection-1/
 *.zip
@@ -28,6 +31,9 @@ X-ray-and-Mri-Detection-1/
 brain_results/
 wrist_results/
 runs/
+dashboard/runtime/
+dashboard/dashboard_qc*.png
+anatomy/evaluations/
 images/
 labels/
 wrist_images/
@@ -37,6 +43,7 @@ wrist_labels/
 *.json.bak
 
 # Local inputs
+brain/inputs/
 wrist/inputs/
 tumor/inputs/
 

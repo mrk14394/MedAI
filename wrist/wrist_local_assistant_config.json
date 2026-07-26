@@ -7,12 +7,12 @@
   "postprocess": {
     "enabled": true,
     "method": "soft_nms",
-    "confidence_threshold": 0.15,
-    "iou_threshold": 0.3,
-    "soft_nms_sigma": 0.5,
-    "soft_nms_score_threshold": 0.05,
+    "confidence_threshold": 0.05,
+    "iou_threshold": 0.30,
+    "soft_nms_sigma": 0.50,
+    "soft_nms_score_threshold": 0.03,
     "wbf_iou_threshold": 0.35,
-    "max_detections": 10
+    "max_detections": 6
   },
   "calibration": {
     "enabled": false,
@@ -27,12 +27,22 @@
     "upper_percentile": 99.0,
     "edge_margin_ratio": 0.05,
     "gaussian_divisor": 7.0,
-    "overlay_alpha": 0.35,
+    "overlay_alpha": 0.42,
     "stability_check_enabled": true,
     "stability_rotation_deg": 4.0,
     "stability_brightness_shift": 0.08,
     "stability_translation_ratio": 0.03,
-    "stability_threshold": 0.55
+    "stability_threshold": 0.55,
+    "render_mode": "clinical_segments",
+    "quantize_levels": 5,
+    "min_visible_intensity": 0.18,
+    "background_dimming": 0.58,
+    "contour_threshold": 0.66,
+    "contour_thickness": 2,
+    "color_map": "turbo",
+    "explainability_mode": "non_gradcam",
+    "max_sigma_fraction": 0.08,
+    "gradcam_target_layer": 16
   },
   "performance": {
     "cpu_mode": true,
@@ -50,6 +60,21 @@
     "enable_scan_history": true,
     "review_on_any_finding": true,
     "review_on_unstable_attention": true,
-    "suggested_next_step": "Radiologist/clinician review advised"
-  }
+    "suggested_next_step": "Orthopaedic/radiologist review advised"
+  },
+  "input_guard": {
+    "enabled": true,
+    "minimum_short_side": 256,
+    "minimum_dynamic_range": 35.0,
+    "colorfulness_threshold": 24.0,
+    "mean_saturation_threshold": 45.0,
+    "high_saturation_ratio_threshold": 0.015,
+    "minimum_aspect_ratio": 0.40,
+    "maximum_aspect_ratio": 2.50
+  },
+  "_note_model_path": "Detector path is resolved from MODEL_REGISTRY.json (wrist_detection_primary). Do not hardcode here.",
+  "_note_operating_point": "Contaminated v4-on-v6 reference: threshold 0.10 gave sensitivity 0.9687 and specificity 0.9115; production postprocess remains 0.05 until v6 acceptance and expert review.",
+  "conf": 0.01,
+  "iou": 0.70,
+  "imgsz": 640
 }

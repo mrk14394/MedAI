@@ -1,0 +1,369 @@
+{
+  "_comment": "Central model registry for MedAI brain pipelines. Edit 'active' under each role to switch models.",
+  "active_models": {
+    "brain_detection_primary": "brain_merged_v3s",
+    "brain_detection_multiclass": "brain_merged_v3s",
+    "brain_detection_upgraded": "brain_merged_v3s",
+    "brain_detection_reserve": "brain_merged_v4s",
+    "brain_classification_primary": "brain_resnet18_epic_merged",
+    "wrist_detection_primary": "wrist_merged_v4",
+    "wrist_detection_reserve": "wrist_yolo11n_local"
+  },
+  "models": {
+    "brain_merged_v3s": {
+      "description": "YOLO11s merged dataset v3s \u00e2\u20ac\u201d best overall mAP50-95",
+      "classes": [
+        "glioma",
+        "meningioma",
+        "pituitary"
+      ],
+      "nc": 3,
+      "imgsz": 512,
+      "metrics": {
+        "best_epoch": 63,
+        "mAP50": 0.9525,
+        "mAP50_95": 0.7274,
+        "precision": null,
+        "recall": null
+      },
+      "weights": {
+        "pt": "runs/detect/brain_merged_v3s/weights/best.pt",
+        "onnx": null
+      },
+      "notes": "Whole-tumor BraTS labels. Best metrics. Primary production model."
+    },
+    "brain_merged_v3s_ext": {
+      "description": "YOLO11s v3s extended \u00e2\u20ac\u201d continued from v3s",
+      "classes": [
+        "glioma",
+        "meningioma",
+        "pituitary"
+      ],
+      "nc": 3,
+      "imgsz": 512,
+      "metrics": {
+        "best_epoch": 27,
+        "mAP50": 0.9503,
+        "mAP50_95": 0.7236,
+        "precision": null,
+        "recall": null
+      },
+      "weights": {
+        "pt": "runs/detect/brain_merged_v3s_ext/weights/best.pt",
+        "onnx": null
+      },
+      "notes": "Extended training from v3s. Slightly lower than v3s best."
+    },
+    "brain_merged_v4s": {
+      "description": "YOLO11s merged dataset v4s \u00e2\u20ac\u201d cleaner BraTS labels (tumor_core only, no edema)",
+      "classes": [
+        "glioma",
+        "meningioma",
+        "pituitary"
+      ],
+      "nc": 3,
+      "imgsz": 512,
+      "metrics": {
+        "best_epoch": 62,
+        "mAP50": 0.9365,
+        "mAP50_95": 0.709,
+        "precision": 0.9143,
+        "recall": 0.8977,
+        "per_class": {
+          "glioma": {
+            "mAP50": 0.8539,
+            "mAP50_95": 0.5661
+          },
+          "meningioma": {
+            "mAP50": 0.9922,
+            "mAP50_95": 0.8275
+          },
+          "pituitary": {
+            "mAP50": 0.9631,
+            "mAP50_95": 0.7322
+          }
+        }
+      },
+      "weights": {
+        "pt": "runs/detect/brain_merged_v4s/weights/best.pt",
+        "onnx": null
+      },
+      "notes": "BraTS labels fixed: tumor_core (NCR+ET) only, edema excluded. Clinically more accurate box targets. Reserve/candidate model."
+    },
+    "brain_merged_v2s": {
+      "description": "YOLO11s merged dataset v2s \u00e2\u20ac\u201d early merged run",
+      "classes": [
+        "glioma",
+        "meningioma",
+        "pituitary"
+      ],
+      "nc": 3,
+      "imgsz": 512,
+      "metrics": {
+        "best_epoch": 72,
+        "mAP50": 0.9349,
+        "mAP50_95": 0.7234,
+        "precision": null,
+        "recall": null
+      },
+      "weights": {
+        "pt": "runs/detect/brain_merged_v2s/weights/best.pt",
+        "onnx": null
+      },
+      "notes": "Superseded by v3s."
+    },
+    "brain_yolo11n_localization_full": {
+      "description": "YOLO11n full run \u00e2\u20ac\u201d original single-class localization model",
+      "classes": [
+        "glioma",
+        "meningioma",
+        "pituitary"
+      ],
+      "nc": 3,
+      "imgsz": 640,
+      "metrics": {
+        "best_epoch": 76,
+        "mAP50": 0.9279,
+        "mAP50_95": 0.7057,
+        "precision": null,
+        "recall": null
+      },
+      "weights": {
+        "pt": "runs/detect/brain_yolo11n_localization_full/weights/best.pt",
+        "onnx": null
+      },
+      "notes": "Legacy model. Superseded by merged series."
+    },
+    "brain_resnet18_epic_merged": {
+      "description": "ResNet18 brain classifier \u00e2\u20ac\u201d Epic+CSCR hospital merged dataset",
+      "type": "classifier",
+      "classes": [
+        "glioma",
+        "meningioma",
+        "notumor",
+        "pituitary"
+      ],
+      "nc": 4,
+      "imgsz": 224,
+      "metrics": {
+        "val_accuracy": 99.34,
+        "test_accuracy": 98.4,
+        "per_class": {
+          "glioma": 96.4,
+          "meningioma": 97.4,
+          "notumor": 100.0,
+          "pituitary": 100.0
+        }
+      },
+      "weights": {
+        "pt": "runs/classify/brain_resnet18_epic_merged/best_classifier.pt"
+      },
+      "notes": "Active classifier. 98.4% test accuracy. Epic+CSCR hospital merge."
+    },
+    "brain_resnet18_epic_merged_v2": {
+      "description": "ResNet18 brain classifier v2 \u00e2\u20ac\u201d extended training run",
+      "type": "classifier",
+      "classes": [
+        "glioma",
+        "meningioma",
+        "notumor",
+        "pituitary"
+      ],
+      "nc": 4,
+      "imgsz": 224,
+      "metrics": {
+        "val_accuracy": null,
+        "test_accuracy": null
+      },
+      "weights": {
+        "pt": "runs/classify/brain_resnet18_epic_merged_v2/best_classifier.pt"
+      },
+      "notes": "Reserve classifier. Use brain_resnet18_epic_merged as primary."
+    },
+    "medical5_yolo11n_clinical": {
+      "description": "YOLO11n medical5 dataset \u00e2\u20ac\u201d legacy 5-class model",
+      "classes": [
+        "glioma",
+        "meningioma",
+        "pituitary",
+        "no_tumor",
+        "other"
+      ],
+      "nc": 5,
+      "imgsz": 640,
+      "metrics": {
+        "best_epoch": 53,
+        "mAP50": 0.3555,
+        "mAP50_95": 0.1837,
+        "precision": null,
+        "recall": null
+      },
+      "weights": {
+        "pt": "runs/detect/medical5_yolo11n_clinical/weights/best.pt",
+        "onnx": null
+      },
+      "notes": "DEPRECATED. Very poor metrics. Do not use for production inference."
+    },
+    "wrist_merged_v4": {
+      "description": "YOLO11s Wrist historical baseline; v4 contains 29,014 files / 28,514 unique image hashes",
+      "classes": [
+        "fracture"
+      ],
+      "nc": 1,
+      "imgsz": 640,
+      "metrics": {
+        "best_epoch": 31,
+        "total_epochs": 84,
+        "early_stopping": true,
+        "mAP50": 0.8818,
+        "mAP50_95": 0.5009,
+        "precision": 0.8787,
+        "recall": 0.8043,
+        "test_split": "wrist_merged_v4 test set (4,256 images)",
+        "evaluated": "2026-06-14",
+        "validation_status": "historical metrics contaminated by exact duplicates and augmented/source/patient identities crossing splits",
+        "rejected_v5_exact_hash_reference": {
+          "evaluated": "2026-07-22",
+          "images": 4251,
+          "instances": 3973,
+          "mAP50": 0.8864088563,
+          "mAP50_95": 0.5046304521,
+          "precision": 0.8778312469,
+          "recall": 0.8048081204,
+          "status": "rejected after 689 augmented/source/patient identity groups were found crossing splits"
+        },
+        "v6_group_isolated_test_reference": {
+          "evaluated": "2026-07-22",
+          "images": 5638,
+          "instances": 5222,
+          "mAP50": 0.9029823108,
+          "mAP50_95": 0.5214116893,
+          "precision": 0.896622974,
+          "recall": 0.8284182306,
+          "threshold_0_10": {
+            "sensitivity": 0.9686994064,
+            "specificity": 0.9114906832,
+            "normal_false_positives_per_image": 0.1200828157,
+            "box_precision_iou50": 0.6807194245,
+            "box_recall_iou50": 0.9059747223
+          },
+          "status": "contaminated ceiling reference only because v4 learned from some related identities"
+        }
+      },
+      "weights": {
+        "pt": "runs/detect/wrist_merged_v4/weights/best.pt",
+        "onnx": null
+      },
+      "dataset": "wrist_merged_v4",
+      "training_images": 20832,
+      "updated": "2026-06-14",
+      "notes": "Active rollback baseline while wrist_v6_group_clean_yolo11s is trained/evaluated from generic weights. v5 and historical v4 metrics are not uncontaminated clinical evidence. Source v4 contains 7,876/20,832 empty-label training images (37.8%), not 1.75%."
+    },
+    "wrist_merged_v3": {
+      "description": "YOLO11s wrist fracture detector \u00e2\u20ac\u201d merged dataset v3, img640, EarlyStopping patience=30",
+      "classes": [
+        "fracture"
+      ],
+      "nc": 1,
+      "imgsz": 640,
+      "metrics": {
+        "best_epoch": 55,
+        "total_epochs": 90,
+        "early_stopping": true,
+        "mAP50": 0.8992,
+        "mAP50_95": 0.4994,
+        "precision": 0.8909,
+        "recall": 0.8195
+      },
+      "weights": {
+        "pt": "D:/MedAI_Workspace/MedAI/shared/runs/detect/wrist_merged_v3/weights/best.pt",
+        "onnx": null
+      },
+      "dataset": "wrist_merged_v3",
+      "training_images": 3876,
+      "instances": 3983,
+      "updated": "2026-06-10",
+      "notes": "Best epoch 55/90 (EarlyStopping patience=30, plateau ~epoch 55-60). Previous primary: wrist_yolo11s_recall_img768 (mAP50=0.887). mAP50-95 gain +0.049. Precision-biased: P-R gap 0.071 \u00e2\u20ac\u201d recall-priority fine-tune recommended for v4."
+    },
+    "wrist_yolo11s_recall_img768": {
+      "description": "YOLO11s wrist fracture detector \u00e2\u20ac\u201d recall-focused training at img768 [superseded by wrist_merged_v3]",
+      "classes": [
+        "fracture"
+      ],
+      "nc": 1,
+      "imgsz": 768,
+      "metrics": {
+        "mAP50": 0.887,
+        "mAP50_95": 0.45,
+        "precision": 0.876,
+        "recall": 0.826
+      },
+      "weights": {
+        "pt": "runs/detect/runs/detect/wrist_yolo11s_recall_img768/weights/best.pt",
+        "onnx": null
+      },
+      "notes": "Superseded by wrist_merged_v3 as primary. Retained as reserve reference baseline."
+    },
+    "wrist_yolo11n_local": {
+      "description": "YOLO11n wrist fracture detector \u00e2\u20ac\u201d lightweight local model",
+      "classes": [
+        "fracture"
+      ],
+      "nc": 1,
+      "imgsz": 640,
+      "metrics": {
+        "mAP50": null,
+        "mAP50_95": null,
+        "precision": null,
+        "recall": null
+      },
+      "weights": {
+        "pt": "runs/detect/runs/detect/wrist_yolo11n_local/weights/best.pt",
+        "onnx": null
+      },
+      "notes": "Reserve wrist fracture model. Lightweight YOLO11n."
+    },
+    "wrist_yolo11s_recall_img960": {
+      "description": "YOLO11s wrist fracture detector \u00e2\u20ac\u201d high-res training at img960",
+      "classes": [
+        "fracture"
+      ],
+      "nc": 1,
+      "imgsz": 960,
+      "metrics": {
+        "mAP50": null,
+        "mAP50_95": null,
+        "precision": null,
+        "recall": null
+      },
+      "weights": {
+        "pt": "runs/detect/runs/detect/wrist_yolo11s_recall_img960/weights/best.pt",
+        "onnx": null
+      },
+      "notes": "High-res wrist model. Larger file (76MB). Reserve candidate."
+    }
+  },
+  "wrist_detection_primary": {
+    "name": "wrist_merged_v4",
+    "weights": "D:/MedAI_Workspace/MedAI/shared/runs/detect/wrist_merged_v4/weights/best.pt",
+    "model_type": "YOLO11s",
+    "classes": [
+      "fracture"
+    ],
+    "nc": 1,
+    "imgsz": 640,
+    "test_metrics": {
+      "mAP50": 0.8817638579616683,
+      "mAP50_95": 0.5008529563373201,
+      "precision": 0.8787233709770558,
+      "recall": 0.8042574505380443,
+      "conf": 0.01,
+      "iou": 0.7,
+      "split": "test",
+      "dataset": "wrist_merged_v4",
+      "evaluated": "2026-06-14",
+      "validation_status": "historical metrics contaminated by cross-split exact duplicates"
+    },
+    "notes": "Legacy compatibility entry only. Active role resolution uses active_models + models. Keep v4 as rollback until clean v5 passes promotion gates."
+  }
+}

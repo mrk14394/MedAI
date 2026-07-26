@@ -4,6 +4,7 @@ Purpose:
 - Preserve the current non-GradCAM philosophy.
 - Improve stability and readability of box-derived heatmaps.
 - Provide simple quality scores that clinicians can inspect.
+- Offer an optional clinical segmented renderer for clearer review.
 """
 
 from __future__ import annotations
@@ -13,6 +14,8 @@ from typing import Callable
 
 import cv2
 import numpy as np
+
+from medai_extensions.gradcam_tools import build_explainability_heatmap, resolve_explainability_mode
 
 
 @dataclass(frozen=True)
@@ -28,6 +31,16 @@ class HeatmapConfig:
     stability_brightness_shift: float = 0.08
     stability_translation_ratio: float = 0.03
     stability_threshold: float = 0.55
+    explainability_mode: str = "non_gradcam"
+    render_mode: str = "classic_overlay"
+    quantize_levels: int = 6
+    min_visible_intensity: float = 0.12
+    background_dimming: float = 0.45
+    contour_threshold: float = 0.66
+    contour_thickness: int = 2
+    color_map: str = "turbo"
+    max_sigma_fraction: float = 0.08
+    gradcam_target_layer: int = -2
 
 
 @dataclass(frozen=True)
@@ -60,8 +73,9 @@ def build_compact_heatmap(
 
         roi_h = y2 - y1 + 1
         roi_w = x2 - x1 + 1
-        sigma_x = max(roi_w / max(config.gaussian_divisor, 1.0), 1.0)
-        sigma_y = max(roi_h / max(config.gaussian_divisor, 1.0), 1.0)
+        max_sigma = max(min(height, width) * max(config.max_sigma_fraction, 0.01), 1.0)
+        sigma_x = min(max(roi_w / max(config.gaussian_divisor, 1.0), 1.0), max_sigma)
+        sigma_y = min(max(roi_h / max(config.gaussian_divisor, 1.0), 1.0), max_sigma)
         gaussian_x = cv2.getGaussianKernel(roi_w, sigma_x)
         gaussian_y = cv2.getGaussianKernel(roi_h, sigma_y)
         blob = (gaussian_y @ gaussian_x.T).astype(np.float32)
@@ -90,15 +104,91 @@ def normalize_heatmap_percentile(
     return normalized
 
 
-def render_heatmap_overlay(image: np.ndarray, heatmap: np.ndarray, alpha: float) -> np.ndarray:
-    heat_uint8 = np.uint8(np.clip(heatmap, 0.0, 1.0) * 255.0)
+def render_heatmap_overlay(image: np.ndarray, heatmap: np.ndarray, config_or_alpha) -> np.ndarray:
+    config = config_or_alpha if isinstance(config_or_alpha, HeatmapConfig) else HeatmapConfig(overlay_alpha=float(config_or_alpha))
+    mode = (config.render_mode or "classic_overlay").strip().lower()
+    if mode == "clinical_segments":
+        return render_clinical_heatmap_overlay(image, heatmap, config)
+    return render_classic_heatmap_overlay(image, heatmap, config.overlay_alpha)
+
+
+def render_classic_heatmap_overlay(image: np.ndarray, heatmap: np.ndarray, alpha: float) -> np.ndarray:
+    normalized = np.clip(heatmap, 0.0, 1.0)
+    heat_uint8 = np.uint8(normalized * 255.0)
     colored = cv2.applyColorMap(heat_uint8, cv2.COLORMAP_JET)
-    return cv2.addWeighted(colored, alpha, image, 1.0 - alpha, 0)
+
+    # JET renders zero-valued pixels blue. Blend only meaningful attention so
+    # the rest of the MRI remains diagnostically readable.
+    visible = normalized >= 0.12
+    if not np.any(visible):
+        return image.copy()
+
+    local_alpha = np.clip((normalized - 0.12) / 0.88, 0.0, 1.0) * float(alpha)
+    overlay = image.astype(np.float32).copy()
+    blended = (
+        image.astype(np.float32) * (1.0 - local_alpha[..., None])
+        + colored.astype(np.float32) * local_alpha[..., None]
+    )
+    overlay[visible] = blended[visible]
+    return np.clip(overlay, 0, 255).astype(np.uint8)
 
 
-def render_raw_heatmap(heatmap: np.ndarray) -> np.ndarray:
+def render_clinical_heatmap_overlay(image: np.ndarray, heatmap: np.ndarray, config: HeatmapConfig) -> np.ndarray:
+    quantized = quantize_heatmap(heatmap, config.quantize_levels)
+    heat_uint8 = np.uint8(np.clip(quantized, 0.0, 1.0) * 255.0)
+    colored = cv2.applyColorMap(heat_uint8, _resolve_color_map(config.color_map))
+
+    overlay = image.copy().astype(np.float32)
+    overlay *= np.clip(1.0 - config.background_dimming, 0.15, 1.0)
+
+    visible_mask = quantized >= float(config.min_visible_intensity)
+    if np.any(visible_mask):
+        blended = cv2.addWeighted(colored.astype(np.float32), config.overlay_alpha, image.astype(np.float32), 1.0 - config.overlay_alpha, 0)
+        overlay[visible_mask] = blended[visible_mask]
+
+    contour_mask = np.uint8(quantized >= float(config.contour_threshold)) * 255
+    contours, _ = cv2.findContours(contour_mask, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
+    if contours:
+        cv2.drawContours(
+            overlay,
+            contours,
+            contourIdx=-1,
+            color=(240, 255, 255),
+            thickness=max(int(config.contour_thickness), 1),
+            lineType=cv2.LINE_AA,
+        )
+
+    return np.clip(overlay, 0, 255).astype(np.uint8)
+
+
+def render_raw_heatmap(heatmap: np.ndarray, config: HeatmapConfig | None = None) -> np.ndarray:
+    config = config or HeatmapConfig()
+    mode = (config.render_mode or "classic_overlay").strip().lower()
+    if mode == "clinical_segments":
+        quantized = quantize_heatmap(heatmap, config.quantize_levels)
+        heat_uint8 = np.uint8(np.clip(quantized, 0.0, 1.0) * 255.0)
+        return cv2.applyColorMap(heat_uint8, _resolve_color_map(config.color_map))
     heat_uint8 = np.uint8(np.clip(heatmap, 0.0, 1.0) * 255.0)
     return cv2.applyColorMap(heat_uint8, cv2.COLORMAP_JET)
+
+
+def quantize_heatmap(heatmap: np.ndarray, levels: int) -> np.ndarray:
+    levels = max(int(levels), 2)
+    normalized = np.clip(heatmap, 0.0, 1.0)
+    stepped = np.floor(normalized * levels) / float(levels)
+    stepped[normalized <= 0] = 0.0
+    return stepped.astype(np.float32)
+
+
+def _resolve_color_map(color_map: str) -> int:
+    key = (color_map or "turbo").strip().lower()
+    if key == "inferno":
+        return cv2.COLORMAP_INFERNO
+    if key == "plasma":
+        return cv2.COLORMAP_PLASMA
+    if key == "magma":
+        return cv2.COLORMAP_MAGMA
+    return cv2.COLORMAP_TURBO
 
 
 def evaluate_heatmap_quality(
@@ -242,4 +332,3 @@ def _box_from_prediction(pred: dict, width: int, height: int) -> tuple[int, int,
     x2 = min(width - 1, int(round(x_center + box_w / 2.0)))
     y2 = min(height - 1, int(round(y_center + box_h / 2.0)))
     return x1, y1, x2, y2
-

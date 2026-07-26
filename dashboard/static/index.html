@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MedAI Local Review</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+  <header>
+    <div>
+      <span class="eyebrow">LOCAL CLINICAL-AI RESEARCH WORKSPACE</span>
+      <h1>MedAI Review Console</h1>
+      <p>Brain MRI และ Wrist X-ray — ส่งภาพ ดูสถานะ และเปิด Visual Review จากหน้าเดียว</p>
+    </div>
+    <div class="badge">127.0.0.1 · local only</div>
+  </header>
+  <main>
+    <section class="notice">
+      <strong>AI-assisted review only</strong>
+      <span>ไม่ใช่การวินิจฉัยหรือคำสั่งรักษา ผลทุกชิ้นต้องได้รับการทบทวนโดยบุคลากรที่มีคุณสมบัติเหมาะสม</span>
+    </section>
+    <section class="grid">
+      <article class="card form-card">
+        <div class="section-title"><span>01</span><h2>เริ่ม Review</h2></div>
+        <form id="job-form">
+          <label>ระบบ
+            <select name="modality" id="modality">
+              <option value="brain">Brain tumor · MRI</option>
+              <option value="wrist">Wrist fracture · X-ray</option>
+            </select>
+          </label>
+          <label>Case reference (ห้ามใช้ชื่อ/เลขประชาชน)
+            <input name="case_ref" value="DEMO-CASE" maxlength="64" required>
+          </label>
+          <label>อุปกรณ์
+            <select name="device"><option value="cpu">CPU</option><option value="0">GPU 0</option></select>
+          </label>
+          <label class="drop">
+            <span>เลือกภาพตรวจ</span>
+            <small>PNG, JPG, TIFF, BMP, DICOM · สูงสุด 25 MB</small>
+            <input type="file" name="image" accept=".png,.jpg,.jpeg,.tif,.tiff,.bmp,.dcm" required>
+          </label>
+          <button type="submit">เริ่ม AI-assisted review</button>
+        </form>
+        <p id="form-message" role="status"></p>
+      </article>
+      <article class="card">
+        <div class="section-title"><span>02</span><h2>สถานะล่าสุด</h2></div>
+        <div id="jobs" class="jobs"><p class="muted">ยังไม่มีงานใน session นี้</p></div>
+      </article>
+    </section>
+    <section class="card result-card">
+      <div class="section-title"><span>03</span><h2>Visual Review</h2></div>
+      <div id="result"><p class="muted">เมื่อระบบประมวลผลเสร็จ ภาพ panel, heatmap และรายงานจะปรากฏที่นี่</p></div>
+    </section>
+  </main>
+  <footer>MedAI / CHIRON · research prototype · outputs require clinician review</footer>
+  <script src="/static/app.js"></script>
+</body>
+</html>

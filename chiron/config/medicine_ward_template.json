@@ -1,0 +1,92 @@
+{
+  "schema_version": "1.0",
+  "template_id": "medicine-ward-example-v1",
+  "title": "Medicine ward shift workflow — local example",
+  "review_status": "draft_requires_hospital_approval",
+  "source_note": "Reconstructed from a local nursing workflow example supplied 2026-07-27. Not a hospital policy.",
+  "precedence": [
+    "active clinician order",
+    "patient-specific care plan",
+    "approved hospital policy",
+    "this example template"
+  ],
+  "tasks": [
+    {
+      "id": "handover_receive",
+      "label_th": "รับเวรและทวนประเด็นสำคัญ",
+      "label_en": "Receive structured bedside handover",
+      "kind": "handover",
+      "schedule": "shift_start",
+      "critical": true,
+      "required_evidence": ["patient_ref", "risks", "pending_orders", "lines_wounds", "escalation_plan"]
+    },
+    {
+      "id": "safety_round",
+      "label_th": "ราวน์ความปลอดภัยร่วมกับหัวหน้าเวร",
+      "label_en": "Safety round with nurse lead",
+      "kind": "assessment",
+      "schedule": "after_handover",
+      "critical": true,
+      "required_evidence": ["identity_band", "falls_risk", "pressure_risk", "equipment_check"]
+    },
+    {
+      "id": "environment_and_bed",
+      "label_th": "จัดเตียงและสิ่งแวดล้อมให้ปลอดภัย",
+      "label_en": "Prepare safe bed space and environment",
+      "kind": "supportive_care",
+      "schedule": "after_safety_round",
+      "critical": false
+    },
+    {
+      "id": "skin_reposition_incontinence",
+      "label_th": "ประเมินผิวหนัง การพลิกตัว และการดูแลการขับถ่ายตามแผนรายบุคคล",
+      "label_en": "Skin, repositioning, and incontinence care per individual plan",
+      "kind": "supportive_care",
+      "schedule": "patient_specific_plan; local example mentioned q2h review",
+      "critical": true,
+      "required_evidence": ["assessment", "care_given_or_reason_not_due"]
+    },
+    {
+      "id": "medication_oral",
+      "label_th": "ให้ยารับประทานตามคำสั่งที่ตรวจสอบแล้ว",
+      "label_en": "Administer oral medication under a verified order",
+      "kind": "medication",
+      "schedule": "verified_order_only",
+      "critical": true,
+      "hard_stops": ["no_active_order", "identity_not_verified", "allergy_or_discrepancy", "unclear_timing"]
+    },
+    {
+      "id": "insulin",
+      "label_th": "ให้อินซูลินตามคำสั่งและนโยบายที่ตรวจสอบแล้ว",
+      "label_en": "Administer insulin under verified order and local policy",
+      "kind": "insulin",
+      "schedule": "verified_order_only",
+      "critical": true,
+      "hard_stops": ["no_active_order", "identity_not_verified", "dose_or_glucose_context_unclear", "meal_context_unclear"]
+    },
+    {
+      "id": "timed_orders",
+      "label_th": "ทวนงานตามเวลาจากคำสั่งแพทย์",
+      "label_en": "Review time-critical tasks from verified orders",
+      "kind": "handover",
+      "schedule": "continuous",
+      "critical": true
+    },
+    {
+      "id": "admission_transfer",
+      "label_th": "เตรียมรับใหม่หรือย้ายผู้ป่วยด้วย checklist",
+      "label_en": "Prepare admission or transfer checklist",
+      "kind": "transition",
+      "schedule": "as_needed",
+      "critical": true
+    },
+    {
+      "id": "handover_close",
+      "label_th": "สรุปงานค้าง เหตุผิดปกติ และส่งเวร",
+      "label_en": "Close shift and hand over exceptions",
+      "kind": "handover",
+      "schedule": "shift_end",
+      "critical": true
+    }
+  ]
+}

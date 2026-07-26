@@ -1,0 +1,76 @@
+{
+  "schema_version": "1.0",
+  "last_reviewed": "2026-07-27",
+  "policy": {
+    "rule": "No dataset enters training until source, version, license or DUA, citation, patient split strategy, and intended label semantics are recorded.",
+    "statuses": ["approved_for_intake", "terms_review_required", "manual_credential_required", "rejected"]
+  },
+  "datasets": [
+    {
+      "id": "fracatlas-v7",
+      "body_regions": ["hand", "shoulder", "leg", "hip", "mixed_musculoskeletal"],
+      "modalities": ["radiograph"],
+      "tasks": ["classification", "object_detection", "semantic_segmentation", "instance_segmentation"],
+      "label_semantics": "fracture-specific annotations; not a universal abnormality label",
+      "source_url": "https://figshare.com/articles/dataset/The_dataset/22363012",
+      "persistent_id": "https://doi.org/10.6084/m9.figshare.22363012",
+      "version": "7",
+      "published_size": "338,436,460 bytes",
+      "published_image_count": 4083,
+      "license": "CC BY 4.0",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/",
+      "access": "public; no registration reported by the accompanying paper",
+      "citation": "Abedeen I, Rahman MA, Prottyasha FZ, Ahmed T, Chowdhury TM, Shatabda S. FracAtlas: A Dataset for Fracture Classification, Localization and Segmentation of Musculoskeletal Radiographs. Scientific Data. 2023;10:521. doi:10.1038/s41597-023-02432-4.",
+      "status": "approved_for_intake",
+      "version_note": "Latest Figshare API version observed 2026-07-27; published 2026-06-13. Preserve the versioned DOI and downloaded checksum.",
+      "known_limits": [
+        "single-country, three-hospital source",
+        "JPEG export rather than original DICOM",
+        "dataset authors warn that labeling errors may exist",
+        "body-region and patient/group leakage must be checked before splitting",
+        "requires external and clinician-reviewed validation before claims"
+      ]
+    },
+    {
+      "id": "mura-v1.1",
+      "body_regions": ["elbow", "finger", "forearm", "hand", "humerus", "shoulder", "wrist"],
+      "modalities": ["radiograph"],
+      "tasks": ["study-level abnormality classification"],
+      "label_semantics": "normal/abnormal study label; not fracture-specific and no lesion box",
+      "source_url": "https://aimi.stanford.edu/datasets/mura-msk-xrays",
+      "persistent_id": "https://doi.org/10.71718/cwh3-0p32",
+      "version": "1.1",
+      "published_image_count": 40561,
+      "license": "Terms displayed by Stanford AIMI; exact permitted use must be archived before intake",
+      "access": "Stanford Redivis",
+      "citation": "Rajpurkar P, Irvin J, Bagul A, et al. MURA: Large Dataset for Abnormality Detection in Musculoskeletal Radiographs. arXiv:1712.06957.",
+      "status": "terms_review_required",
+      "known_limits": [
+        "abnormality is broader than fracture",
+        "study-level labels do not localize findings",
+        "do not merge into a fracture detector as if negative/positive semantics matched"
+      ]
+    },
+    {
+      "id": "vindr-cxr-v1.0.0",
+      "body_regions": ["chest"],
+      "modalities": ["radiograph", "DICOM"],
+      "tasks": ["multi-label classification", "object_detection"],
+      "label_semantics": "22 local findings and 6 global diagnoses annotated by radiologists",
+      "source_url": "https://physionet.org/content/vindr-cxr/1.0.0/",
+      "persistent_id": "https://doi.org/10.13026/3akn-b287",
+      "version": "1.0.0",
+      "published_image_count": 18000,
+      "license": "PhysioNet Credentialed Health Data License 1.5.0",
+      "license_url": "https://physionet.org/content/vindr-cxr/view-license/1.0.0/",
+      "access": "credentialed; identity verification, training, and signed DUA required",
+      "citation": "Nguyen HQ, Lam K, Le LT, et al. VinDr-CXR: An open dataset of chest X-rays with radiologist annotations. Scientific Data. 2022;9:429. doi:10.1038/s41597-022-01498-w.",
+      "status": "manual_credential_required",
+      "known_limits": [
+        "adult chest cohort",
+        "credential and DUA obligations cannot be automated or bypassed",
+        "thoracic findings require a separate intended-use definition and validation protocol"
+      ]
+    }
+  ]
+}
