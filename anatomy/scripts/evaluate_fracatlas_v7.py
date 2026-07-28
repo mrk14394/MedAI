@@ -1,4 +1,4 @@
-"""Held-out engineering evaluation for the FracAtlas v7 candidate."""
+"""Held-out engineering evaluation for a versioned FracAtlas candidate."""
 
 from __future__ import annotations
 
@@ -26,13 +26,19 @@ def safe_div(numerator: float, denominator: float) -> float:
     return numerator / denominator if denominator else 0.0
 
 
-def image_operating_points(model, image_dir: Path, label_dir: Path, device: str) -> list[dict]:
+def image_operating_points(
+    model,
+    image_dir: Path,
+    label_dir: Path,
+    device: str,
+    image_size: int,
+) -> list[dict]:
     cases: list[tuple[bool, list[float]]] = []
     predictions = model.predict(
         source=str(image_dir),
         conf=min(THRESHOLDS),
         iou=0.70,
-        imgsz=768,
+        imgsz=image_size,
         batch=8,
         device=device,
         stream=True,
@@ -91,6 +97,25 @@ def choose_operating_point(rows: list[dict]) -> tuple[dict, str]:
     return max(rows, key=lambda row: row["balanced_accuracy"]), "max balanced accuracy; specificity >= 0.90 unavailable"
 
 
+def count_test_cases(image_dir: Path, label_dir: Path) -> dict[str, int]:
+    images = sorted(image_dir.glob("*"))
+    fracture_images = 0
+    fracture_instances = 0
+    for image_path in images:
+        label_path = label_dir / f"{image_path.stem}.txt"
+        if not label_path.is_file():
+            raise FileNotFoundError(label_path)
+        labels = [line for line in label_path.read_text(encoding="utf-8").splitlines() if line.strip()]
+        fracture_images += int(bool(labels))
+        fracture_instances += len(labels)
+    return {
+        "images": len(images),
+        "fractured": fracture_images,
+        "non_fractured": len(images) - fracture_images,
+        "fracture_instances": fracture_instances,
+    }
+
+
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument(
@@ -98,39 +123,63 @@ def main() -> None:
         type=Path,
         default=ROOT / "shared/runs/detect/fracatlas_v7_yolo11s/weights/best.pt",
     )
+    parser.add_argument(
+        "--dataset",
+        type=Path,
+        default=ROOT / "datasets/fracatlas_v7_yolo",
+    )
+    parser.add_argument(
+        "--output-dir",
+        type=Path,
+        default=ROOT / "anatomy/evaluations/fracatlas_v7_yolo11s_test",
+    )
+    parser.add_argument("--imgsz", type=int, default=768)
     parser.add_argument("--device", default="0")
     args = parser.parse_args()
 
     from ultralytics import YOLO
 
     weights = args.weights.resolve()
-    data = (ROOT / "datasets/fracatlas_v7_yolo/data.yaml").resolve()
-    provenance = json.loads(
-        (ROOT / "datasets/fracatlas_v7_yolo/provenance.json").read_text(encoding="utf-8")
-    )
+    dataset = args.dataset.resolve()
+    data = dataset / "data.yaml"
+    provenance_path = dataset / "provenance.json"
+    output_dir = args.output_dir.resolve()
     if not weights.is_file():
         raise FileNotFoundError(weights)
+    if not data.is_file():
+        raise FileNotFoundError(data)
+    if not provenance_path.is_file():
+        raise FileNotFoundError(provenance_path)
+    if output_dir.exists():
+        raise FileExistsError(f"refusing to overwrite held-out evaluation: {output_dir}")
+    provenance = json.loads(provenance_path.read_text(encoding="utf-8"))
     model = YOLO(str(weights))
     result = model.val(
         data=str(data),
         split="test",
         conf=0.001,
         iou=0.70,
-        imgsz=768,
+        imgsz=args.imgsz,
         batch=8,
         device=args.device,
         workers=0,
         plots=True,
-        project=str(ROOT / "anatomy/evaluations/fracatlas_v7_yolo11s_test"),
+        project=str(output_dir),
         name="ultralytics",
         exist_ok=True,
         verbose=True,
     )
-    image_dir = ROOT / "datasets/fracatlas_v7_yolo/images/test"
-    label_dir = ROOT / "datasets/fracatlas_v7_yolo/labels/test"
-    operating_points = image_operating_points(model, image_dir, label_dir, args.device)
+    image_dir = dataset / "images/test"
+    label_dir = dataset / "labels/test"
+    operating_points = image_operating_points(
+        model,
+        image_dir,
+        label_dir,
+        args.device,
+        args.imgsz,
+    )
     selected, rationale = choose_operating_point(operating_points)
-    output_dir = ROOT / "anatomy/evaluations/fracatlas_v7_yolo11s_test"
+    output_dir.mkdir(parents=True, exist_ok=True)
     with (output_dir / "operating_points.csv").open("w", newline="", encoding="utf-8-sig") as handle:
         writer = csv.DictWriter(handle, fieldnames=list(operating_points[0]))
         writer.writeheader()
@@ -144,7 +193,7 @@ def main() -> None:
         "source_doi": provenance["source_doi"],
         "source_archive_sha256": provenance["source_archive_sha256"],
         "split": "test",
-        "test_counts": provenance["counts"]["test"],
+        "test_counts": count_test_cases(image_dir, label_dir),
         "metrics": {
             "precision": float(result.box.mp),
             "recall": float(result.box.mr),
@@ -153,11 +202,10 @@ def main() -> None:
         },
         "recommended_operating_point": selected,
         "operating_point_rationale": rationale,
-        "claim_status": "engineering_baseline_only",
+        "claim_status": provenance.get("claim_status", "engineering_baseline_only"),
         "hard_limitations": provenance["hard_limitations"],
     }
     output = output_dir / "evaluation_summary.json"
-    output.parent.mkdir(parents=True, exist_ok=True)
     output.write_text(json.dumps(report, indent=2, ensure_ascii=False), encoding="utf-8")
     print(json.dumps(report, indent=2, ensure_ascii=False))
 
