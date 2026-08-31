@@ -87,6 +87,37 @@ class ModelRegistry:
             )
         return self._path.parent / rel
 
+    def validation_issues(self, *, active_only: bool = True, weight: str = "pt") -> list[str]:
+        """Return registry integrity issues without changing registry state."""
+        issues: list[str] = []
+        names = (
+            list(self._data.get("active_models", {}).values())
+            if active_only
+            else list(self._data.get("models", {}))
+        )
+        for role, name in self._data.get("active_models", {}).items():
+            if name not in self._data.get("models", {}):
+                issues.append(f"active role {role!r} references unknown model {name!r}")
+        for name in dict.fromkeys(names):
+            model = self._data.get("models", {}).get(name)
+            if not model:
+                continue
+            raw = model.get("weights", {}).get(weight)
+            if not raw:
+                issues.append(f"model {name!r} has no {weight!r} weight")
+                continue
+            path = Path(raw)
+            resolved = path if path.is_absolute() else self._path.parent / path
+            if not resolved.is_file():
+                issues.append(f"model {name!r} weight is missing: {resolved}")
+        return issues
+
+    def validate(self, *, active_only: bool = True, weight: str = "pt") -> None:
+        """Raise when a role/model/weight reference is invalid or missing."""
+        issues = self.validation_issues(active_only=active_only, weight=weight)
+        if issues:
+            raise ValueError("Invalid MedAI model registry:\n- " + "\n- ".join(issues))
+
     def active_info(self, role: str) -> dict:
         """Return metadata for the currently active model of a role."""
         return self.info(self.active_model_name(role))

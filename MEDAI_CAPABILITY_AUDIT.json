@@ -1,0 +1,402 @@
+{
+  "schema_version": 1,
+  "generated_at": "2026-08-31T19:32:26.258137+00:00",
+  "root": "D:\\MedAI_Workspace\\MedAI",
+  "contract": "D:\\MedAI_Workspace\\MedAI\\configs\\medai_capability_contract.json",
+  "capabilities": {
+    "local_inference": {
+      "stage": "1",
+      "label": "Local inference workflow"
+    },
+    "model_governance": {
+      "stage": "1",
+      "label": "Versioned active-model governance"
+    },
+    "reproducible_provenance": {
+      "stage": "2",
+      "label": "Dataset/run provenance"
+    },
+    "technical_evaluation": {
+      "stage": "2",
+      "label": "Held-out technical evaluation"
+    },
+    "engineering_qa": {
+      "stage": "3.1",
+      "label": "Case-level engineering QA"
+    },
+    "review_pack": {
+      "stage": "3.2",
+      "label": "Expert review pack and template"
+    },
+    "feedback_import": {
+      "stage": "3.4",
+      "label": "Validated expert-feedback import"
+    },
+    "clinical_metrics": {
+      "stage": "3.5",
+      "label": "Expert-review clinical metrics tooling"
+    },
+    "regression_tests": {
+      "stage": "platform",
+      "label": "Automated regression tests"
+    },
+    "expert_validation": {
+      "stage": "4",
+      "label": "Completed qualified-expert ground truth and metrics"
+    },
+    "external_validation": {
+      "stage": "5",
+      "label": "Independent external validation"
+    },
+    "dicom_privacy": {
+      "stage": "5",
+      "label": "DICOM and privacy/anonymization workflow"
+    }
+  },
+  "modules": {
+    "brain": {
+      "module": "brain",
+      "lifecycle": "active_research",
+      "declared_tooling_stage": "3.5 tooling ready",
+      "evidence_stage": "3.3 review pack generated; expert feedback not returned",
+      "governance_decision": "Active research workflow; not clinical-grade",
+      "parity_score": {
+        "available": 9,
+        "target": 12,
+        "fraction": 0.75
+      },
+      "checks": {
+        "local_inference": {
+          "status": "available",
+          "details": [
+            "brain/run_brain_assistant_upgraded.ps1: present",
+            "brain/scripts/brain_local_assistant_upgraded.py: present",
+            "brain/brain_local_assistant_config.json: present"
+          ]
+        },
+        "model_governance": {
+          "status": "available",
+          "details": [
+            "role brain_detection_primary: brain_merged_v3s (weight present)",
+            "role brain_classification_primary: brain_resnet18_epic_merged (weight present)"
+          ]
+        },
+        "reproducible_provenance": {
+          "status": "available",
+          "details": [
+            "shared/MODEL_REGISTRY.json: present",
+            "brain/BRAIN_PROGRESS_BOARD.md: present"
+          ]
+        },
+        "technical_evaluation": {
+          "status": "available",
+          "details": [
+            "brain/outputs/brain_results_upgraded/scan_history/*/*/test_check/test_check_summary.json: present",
+            "Engineering case-pack evidence only; no independent external cohort"
+          ]
+        },
+        "engineering_qa": {
+          "status": "available",
+          "details": [
+            "brain/run_test.ps1: present",
+            "brain/scripts/run_test.py: present"
+          ]
+        },
+        "review_pack": {
+          "status": "available",
+          "details": [
+            "brain/run_build_clinical_review_pack.ps1: present",
+            "brain/scripts/build_clinical_review_pack.py: present"
+          ]
+        },
+        "feedback_import": {
+          "status": "available",
+          "details": [
+            "brain/run_feedback_import.ps1: present",
+            "brain/scripts/feedback_import.py: present"
+          ]
+        },
+        "clinical_metrics": {
+          "status": "available",
+          "details": [
+            "brain/run_clinical_metrics.ps1: present",
+            "tools/build_clinical_metrics_report.py: present"
+          ]
+        },
+        "regression_tests": {
+          "status": "available",
+          "details": [
+            "brain/tests/test_*.py: present",
+            "shared/tests/test_*.py: present"
+          ]
+        },
+        "expert_validation": {
+          "status": "blocked",
+          "details": [
+            "Qualified expert-completed ground truth has not been returned"
+          ]
+        },
+        "external_validation": {
+          "status": "blocked",
+          "details": [
+            "No independent patient/study-grouped external cohort"
+          ]
+        },
+        "dicom_privacy": {
+          "status": "blocked",
+          "details": [
+            "Local DICOM/TIFF ingestion now strips metadata and deletes raw staging files, but formal de-identification validation is not complete"
+          ]
+        }
+      }
+    },
+    "wrist": {
+      "module": "wrist",
+      "lifecycle": "active_research_with_rollback_model",
+      "declared_tooling_stage": "3.5 tooling ready",
+      "evidence_stage": "2 technical evaluation; expert feedback absent",
+      "governance_decision": "v6 clean candidate rejected; contaminated v4 retained as rollback only",
+      "parity_score": {
+        "available": 9,
+        "target": 12,
+        "fraction": 0.75
+      },
+      "checks": {
+        "local_inference": {
+          "status": "available",
+          "details": [
+            "wrist/run_wrist_assistant_upgraded.ps1: present",
+            "wrist/scripts/wrist_local_assistant_upgraded.py: present",
+            "wrist/wrist_local_assistant_config.json: present"
+          ]
+        },
+        "model_governance": {
+          "status": "available",
+          "details": [
+            "role wrist_detection_primary: wrist_merged_v4 (weight present)"
+          ]
+        },
+        "reproducible_provenance": {
+          "status": "available",
+          "details": [
+            "datasets/wrist_merged_v6_group_clean/provenance_manifest.json: present",
+            "shared/runs/detect/wrist_v6_group_clean_yolo11s/training_lineage.json: present"
+          ]
+        },
+        "technical_evaluation": {
+          "status": "available",
+          "details": [
+            "wrist/evaluations/v6_group_clean_test/evaluation_summary.json: present",
+            "wrist/WRIST_V6_PROMOTION_DECISION.md: present"
+          ]
+        },
+        "engineering_qa": {
+          "status": "available",
+          "details": [
+            "wrist/run_wrist_qa.ps1: present",
+            "wrist/scripts/run_wrist_qa.py: present"
+          ]
+        },
+        "review_pack": {
+          "status": "available",
+          "details": [
+            "wrist/build_wrist_review_pack.ps1: present",
+            "wrist/scripts/build_wrist_review_pack.py: present"
+          ]
+        },
+        "feedback_import": {
+          "status": "available",
+          "details": [
+            "wrist/run_feedback_import.ps1: present",
+            "wrist/scripts/import_wrist_expert_feedback.py: present"
+          ]
+        },
+        "clinical_metrics": {
+          "status": "available",
+          "details": [
+            "wrist/run_clinical_metrics.ps1: present",
+            "tools/build_clinical_metrics_report.py: present"
+          ]
+        },
+        "regression_tests": {
+          "status": "available",
+          "details": [
+            "wrist/tests/test_*.py: present",
+            "shared/tests/test_*.py: present"
+          ]
+        },
+        "expert_validation": {
+          "status": "blocked",
+          "details": [
+            "Qualified expert review has not been completed"
+          ]
+        },
+        "external_validation": {
+          "status": "blocked",
+          "details": [
+            "No independent patient/study-grouped external cohort; historical v4 evidence is contaminated"
+          ]
+        },
+        "dicom_privacy": {
+          "status": "blocked",
+          "details": [
+            "Local DICOM/TIFF ingestion now strips metadata and deletes raw staging files, but formal de-identification validation is not complete"
+          ]
+        }
+      }
+    },
+    "anatomy": {
+      "module": "anatomy",
+      "lifecycle": "experimental_candidate_only",
+      "declared_tooling_stage": "2 experimental evaluation",
+      "evidence_stage": "2 rejected technical candidate",
+      "governance_decision": "v7 and v8 are DO NOT REGISTER / DO NOT PROMOTE",
+      "parity_score": {
+        "available": 3,
+        "target": 12,
+        "fraction": 0.25
+      },
+      "checks": {
+        "local_inference": {
+          "status": "blocked",
+          "details": [
+            "No candidate passed localization and safety gates"
+          ]
+        },
+        "model_governance": {
+          "status": "blocked",
+          "details": [
+            "No active role is allowed until a candidate passes promotion gates"
+          ]
+        },
+        "reproducible_provenance": {
+          "status": "available",
+          "details": [
+            "datasets/fracatlas_v8_context_yolo/provenance.json: present",
+            "anatomy/ANATOMY_FRACATLAS_V8_CONTEXT_QC.md: present"
+          ]
+        },
+        "technical_evaluation": {
+          "status": "available",
+          "details": [
+            "anatomy/evaluations/fracatlas_v8_context_yolo11s_test/evaluation_summary.json: present",
+            "anatomy/evaluations/fracatlas_v8_context_yolo11s_test/operating_points.csv: present"
+          ]
+        },
+        "engineering_qa": {
+          "status": "blocked",
+          "details": [
+            "No promoted candidate; next workflow requires region guard and case-level QA"
+          ]
+        },
+        "review_pack": {
+          "status": "blocked",
+          "details": [
+            "Deferred until localization gates pass"
+          ]
+        },
+        "feedback_import": {
+          "status": "blocked",
+          "details": [
+            "No approved review pack/schema yet"
+          ]
+        },
+        "clinical_metrics": {
+          "status": "blocked",
+          "details": [
+            "Shared adapter exists but there is no approved Anatomy review cohort"
+          ]
+        },
+        "regression_tests": {
+          "status": "available",
+          "details": [
+            "anatomy/tests/test_*.py: present",
+            "shared/tests/test_*.py: present"
+          ]
+        },
+        "expert_validation": {
+          "status": "blocked",
+          "details": [
+            "No clinician error review"
+          ]
+        },
+        "external_validation": {
+          "status": "blocked",
+          "details": [
+            "No patient/study-grouped independent external cohort"
+          ]
+        },
+        "dicom_privacy": {
+          "status": "blocked",
+          "details": [
+            "Not implemented"
+          ]
+        }
+      }
+    },
+    "tumor": {
+      "module": "tumor",
+      "lifecycle": "legacy_compatibility",
+      "declared_tooling_stage": "legacy",
+      "evidence_stage": "legacy; superseded by Brain",
+      "governance_decision": "Excluded from parity target; Medical5 model is deprecated",
+      "parity_score": null,
+      "checks": {
+        "local_inference": {
+          "status": "not_applicable",
+          "details": []
+        },
+        "model_governance": {
+          "status": "not_applicable",
+          "details": []
+        },
+        "reproducible_provenance": {
+          "status": "not_applicable",
+          "details": []
+        },
+        "technical_evaluation": {
+          "status": "not_applicable",
+          "details": []
+        },
+        "engineering_qa": {
+          "status": "not_applicable",
+          "details": []
+        },
+        "review_pack": {
+          "status": "not_applicable",
+          "details": []
+        },
+        "feedback_import": {
+          "status": "not_applicable",
+          "details": []
+        },
+        "clinical_metrics": {
+          "status": "not_applicable",
+          "details": []
+        },
+        "regression_tests": {
+          "status": "not_applicable",
+          "details": []
+        },
+        "expert_validation": {
+          "status": "not_applicable",
+          "details": []
+        },
+        "external_validation": {
+          "status": "not_applicable",
+          "details": []
+        },
+        "dicom_privacy": {
+          "status": "not_applicable",
+          "details": []
+        }
+      }
+    }
+  },
+  "interpretation": {
+    "available": "Tooling/evidence files and governed model roles are present.",
+    "blocked": "A named clinical, data, safety, or model-performance gate prevents parity.",
+    "missing": "Expected implementation evidence was not found.",
+    "warning": "Tooling parity does not imply equal model accuracy or clinical validity."
+  }
+}

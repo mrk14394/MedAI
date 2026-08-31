@@ -36,13 +36,24 @@ New work should prefer brain/.
 Wrist fracture workflow.
 
 ### dashboard/
-Local-only Brain/Wrist review console. Start it from PowerShell:
+Local-only Brain/Wrist web and Windows review app. Start the web version:
 
 ```powershell
 .\dashboard\run_dashboard.ps1
 ```
 
 Then use `http://127.0.0.1:8765`. Use pseudonymous case references only.
+It accepts DICOM, TIFF, JPG, PNG, BMP, and WebP and normalizes them to
+metadata-free PNG before inference.
+
+Build the Windows executable:
+
+```powershell
+.\dashboard\build_app.ps1
+```
+
+The result is `release/MedAI.exe`; it uses the governed models and ML runtime
+from this checkout rather than duplicating model weights inside the launcher.
 
 ### chiron/
 Safety-bounded medicine-ward checklist and handover prototype. It does not
@@ -50,7 +61,8 @@ prescribe, calculate doses, or authorize care.
 
 ### anatomy/
 Governed expansion to other body regions. The first candidate is a non-active
-FracAtlas v7 fracture-localization engineering baseline.
+FracAtlas fracture-localization engineering baseline. Both v7 and v8 failed
+promotion gates; see `anatomy/CURRENT_STAGE.md`.
 
 ## Brain Roadmap
 
@@ -70,6 +82,25 @@ If you are not sure where to start for brain work, start here:
 ## Capabilities and Stage
 
 See MEDAI_CAPABILITIES_AND_STAGE.md for current capability level, stage, roadmap, and safety warnings.
+
+Refresh the machine-checked cross-module status:
+
+```powershell
+python tools\audit_medai_capabilities.py
+```
+
+The generated `MEDAI_CAPABILITY_AUDIT.md` reports tooling separately from
+clinical evidence.
+
+Run the complete non-training verification suite:
+
+```powershell
+.\run_medai_checks.ps1
+```
+
+This runs shared, Brain, Wrist, Anatomy, CHIRON, and Dashboard regression
+tests, the governed smoke preflight, and a fresh capability audit. It does not
+train or promote models.
 
 Design authority and release gates are indexed in `docs/design/README.md`.
 Dataset licenses, citations, and access restrictions are in

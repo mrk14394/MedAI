@@ -1,5 +1,5 @@
 {
-  "_comment": "Central model registry for MedAI brain pipelines. Edit 'active' under each role to switch models.",
+  "_comment": "Central model registry for governed MedAI imaging workflows. Registry activation is an engineering action, not a clinical claim.",
   "active_models": {
     "brain_detection_primary": "brain_merged_v3s",
     "brain_detection_multiclass": "brain_merged_v3s",
@@ -30,7 +30,7 @@
         "pt": "runs/detect/brain_merged_v3s/weights/best.pt",
         "onnx": null
       },
-      "notes": "Whole-tumor BraTS labels. Best metrics. Primary production model."
+      "notes": "Whole-tumor BraTS labels. Best internal metrics. Primary local research-workflow model; not clinical-grade."
     },
     "brain_merged_v3s_ext": {
       "description": "YOLO11s v3s extended \u00e2\u20ac\u201d continued from v3s",
@@ -202,7 +202,7 @@
         "pt": "runs/detect/medical5_yolo11n_clinical/weights/best.pt",
         "onnx": null
       },
-      "notes": "DEPRECATED. Very poor metrics. Do not use for production inference."
+      "notes": "DEPRECATED. Very poor metrics. Do not use for active or clinical-facing inference."
     },
     "wrist_merged_v4": {
       "description": "YOLO11s Wrist historical baseline; v4 contains 29,014 files / 28,514 unique image hashes",
@@ -257,7 +257,7 @@
       "dataset": "wrist_merged_v4",
       "training_images": 20832,
       "updated": "2026-06-14",
-      "notes": "Active rollback baseline while wrist_v6_group_clean_yolo11s is trained/evaluated from generic weights. v5 and historical v4 metrics are not uncontaminated clinical evidence. Source v4 contains 7,876/20,832 empty-label training images (37.8%), not 1.75%."
+      "notes": "Active rollback baseline. The clean v6 candidate completed evaluation and was rejected for sensitivity/localization regression. v5 and historical v4 metrics are not uncontaminated clinical evidence. Source v4 contains 7,876/20,832 empty-label training images (37.8%), not 1.75%."
     },
     "wrist_merged_v3": {
       "description": "YOLO11s wrist fracture detector \u00e2\u20ac\u201d merged dataset v3, img640, EarlyStopping patience=30",

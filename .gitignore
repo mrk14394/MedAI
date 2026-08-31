@@ -33,6 +33,9 @@ wrist_results/
 runs/
 dashboard/runtime/
 dashboard/dashboard_qc*.png
+dashboard/.build_deps/
+dashboard/.browser_deps/
+dashboard/.pyinstaller/
 anatomy/evaluations/
 images/
 labels/

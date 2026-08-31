@@ -1,6 +1,9 @@
-inference-sdk
 numpy
 opencv-python
 openpyxl
 pandas
-
+Pillow
+pydicom[pixeldata]==3.0.2
+ultralytics
+onnx
+onnxruntime

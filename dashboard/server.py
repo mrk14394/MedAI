@@ -254,4 +254,8 @@ def main() -> None:
 
 
 if __name__ == "__main__":
-    main()
+    # Backward-compatible entry point. The governed app lives in app_server;
+    # keep the legacy helpers importable for old tests and integrations.
+    from app_server import main as app_main
+
+    raise SystemExit(app_main())

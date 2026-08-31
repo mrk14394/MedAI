@@ -3,60 +3,105 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
   <title>MedAI Local Review</title>
-  <link rel="icon" href="data:,">
   <link rel="stylesheet" href="/static/styles.css">
 </head>
 <body>
-  <header>
-    <div>
-      <span class="eyebrow">LOCAL CLINICAL-AI RESEARCH WORKSPACE</span>
-      <h1>MedAI Review Console</h1>
-      <p>Brain MRI และ Wrist X-ray — ส่งภาพ ดูสถานะ และเปิด Visual Review จากหน้าเดียว</p>
+  <header class="site-header">
+    <div class="brand-block">
+      <span class="eyebrow">LOCAL · PRIVATE · GOVERNED</span>
+      <h1>MedAI <em>Review</em></h1>
+      <p>พื้นที่ทำงานเดียวสำหรับ Brain MRI และ Wrist X-ray พร้อมผลตรวจ ภาพอธิบาย และ audit trail</p>
     </div>
-    <div class="badge">127.0.0.1 · local only</div>
+    <div class="header-actions">
+      <div class="connection-badge"><i></i><span id="connection-label">กำลังเชื่อมต่อ…</span></div>
+      <button id="shutdown-button" class="button-secondary" type="button">ปิดแอป</button>
+    </div>
   </header>
+
   <main>
-    <section class="notice">
-      <strong>AI-assisted review only</strong>
-      <span>ไม่ใช่การวินิจฉัยหรือคำสั่งรักษา ผลทุกชิ้นต้องได้รับการทบทวนโดยบุคลากรที่มีคุณสมบัติเหมาะสม</span>
+    <section class="notice" aria-label="Clinical safety notice">
+      <div class="notice-mark">!</div>
+      <div>
+        <strong>AI-assisted research review only</strong>
+        <p>ไม่ใช่การวินิจฉัยหรือคำสั่งรักษา ผลทุกชิ้นต้องได้รับการทบทวนโดยบุคลากรที่มีคุณสมบัติเหมาะสม และห้ามใส่ชื่อ เลขประชาชน หรือข้อมูลระบุตัวบุคคลใน Case reference</p>
+      </div>
     </section>
-    <section class="grid">
+
+    <section class="section-block" aria-labelledby="systems-heading">
+      <div class="section-heading">
+        <div><span class="step">SYSTEMS</span><h2 id="systems-heading">สถานะ MedAI</h2></div>
+        <span id="app-version" class="version"></span>
+      </div>
+      <div id="module-cards" class="module-grid" aria-live="polite">
+        <article class="module-card skeleton"></article>
+        <article class="module-card skeleton"></article>
+        <article class="module-card skeleton"></article>
+      </div>
+    </section>
+
+    <section class="workspace-grid">
       <article class="card form-card">
-        <div class="section-title"><span>01</span><h2>เริ่ม Review</h2></div>
+        <div class="section-heading compact">
+          <div><span class="step">01</span><h2>สร้างงาน Review</h2></div>
+          <span class="privacy-chip">ข้อมูลอยู่ในเครื่อง</span>
+        </div>
         <form id="job-form">
-          <label>ระบบ
-            <select name="modality" id="modality">
-              <option value="brain">Brain tumor · MRI</option>
-              <option value="wrist">Wrist fracture · X-ray</option>
-            </select>
+          <div class="field-row">
+            <label>ระบบ
+              <select name="modality" id="modality" disabled>
+                <option>กำลังตรวจระบบ…</option>
+              </select>
+            </label>
+            <label>อุปกรณ์
+              <select name="device">
+                <option value="cpu">CPU · เสถียร</option>
+                <option value="0">GPU 0 · เร็วกว่า</option>
+              </select>
+            </label>
+          </div>
+          <label>Case reference
+            <input name="case_ref" value="DEMO-CASE" maxlength="64" autocomplete="off" required>
+            <small>ใช้รหัสสมมติเท่านั้น เช่น BRAIN-001</small>
           </label>
-          <label>Case reference (ห้ามใช้ชื่อ/เลขประชาชน)
-            <input name="case_ref" value="DEMO-CASE" maxlength="64" required>
+          <label class="drop" id="drop-zone">
+            <span class="drop-title">ลากภาพมาวาง หรือกดเพื่อเลือก</span>
+            <small>DICOM, TIFF, JPG, PNG, BMP, WebP · รองรับ multi-frame · สูงสุด 50 ไฟล์</small>
+            <input id="image-input" type="file" name="images" accept=".dcm,.dicom,.tif,.tiff,.png,.jpg,.jpeg,.bmp,.webp,application/dicom,image/tiff" multiple required>
+            <span id="file-summary" class="file-summary">ยังไม่ได้เลือกภาพ</span>
           </label>
-          <label>อุปกรณ์
-            <select name="device"><option value="cpu">CPU</option><option value="0">GPU 0</option></select>
-          </label>
-          <label class="drop">
-            <span>เลือกภาพตรวจ</span>
-            <small>PNG, JPG, TIFF, BMP, DICOM · สูงสุด 25 MB</small>
-            <input type="file" name="image" accept=".png,.jpg,.jpeg,.tif,.tiff,.bmp,.dcm" required>
-          </label>
-          <button type="submit">เริ่ม AI-assisted review</button>
+          <button id="submit-button" class="button-primary" type="submit" disabled>
+            <span>เริ่ม AI-assisted review</span><b>→</b>
+          </button>
         </form>
-        <p id="form-message" role="status"></p>
+        <p id="form-message" class="form-message" role="status" aria-live="polite"></p>
       </article>
-      <article class="card">
-        <div class="section-title"><span>02</span><h2>สถานะล่าสุด</h2></div>
-        <div id="jobs" class="jobs"><p class="muted">ยังไม่มีงานใน session นี้</p></div>
+
+      <article class="card queue-card">
+        <div class="section-heading compact">
+          <div><span class="step">02</span><h2>คิวและประวัติงาน</h2></div>
+          <span id="job-count" class="count-chip">0 งาน</span>
+        </div>
+        <div id="jobs" class="jobs" aria-live="polite"><p class="empty">ยังไม่มีงานในเครื่องนี้</p></div>
       </article>
     </section>
-    <section class="card result-card">
-      <div class="section-title"><span>03</span><h2>Visual Review</h2></div>
-      <div id="result"><p class="muted">เมื่อระบบประมวลผลเสร็จ ภาพ panel, heatmap และรายงานจะปรากฏที่นี่</p></div>
+
+    <section class="card result-card" aria-labelledby="result-heading">
+      <div class="section-heading compact">
+        <div><span class="step">03</span><h2 id="result-heading">Visual Review</h2></div>
+        <span id="result-status" class="result-status">รอเลือกงาน</span>
+      </div>
+      <div id="result" class="result-area">
+        <div class="empty-state"><span>◇</span><p>เมื่อระบบประมวลผลเสร็จ ภาพ panel, heatmap และรายงานจะปรากฏที่นี่</p></div>
+      </div>
     </section>
   </main>
-  <footer>MedAI / CHIRON · research prototype · outputs require clinician review</footer>
+
+  <footer>
+    <span>MedAI / CHIRON</span>
+    <span>Local research application · outputs require clinician review</span>
+  </footer>
   <script src="/static/app.js"></script>
 </body>
 </html>

@@ -37,12 +37,15 @@ Updated: 2026-07-22
 - Added Wrist engineering QA, clinical review-pack builder, and validated expert-feedback import.
 - Added ground-truth failure exclusion, current-NumPy AUC handling, fallback-honesty, attention-concentration, and 2x2 visual-layout checks; nine automated regression tests now pass.
 - Added an acceptance watchdog that evaluates `best.pt` after successful training without changing the active registry.
+- Completed Wrist v6 training (100/100 epochs) and frozen held-out evaluation on 2026-07-27.
+- Rejected Wrist v6: mAP50-95 0.4410 and sensitivity 0.9169 at specificity 0.9027 failed the predeclared no-regression gates; registry unchanged.
+- Added shared Stage 3.5 expert-review metrics runner with checksummed, non-overwriting JSON/Markdown output.
 
 ## Active
 
 - `wrist_v5_clean_yolo11s` was stopped during epoch 1 and marked rejected.
-- Training candidate: `wrist_v6_group_clean_yolo11s` from generic YOLO11s weights.
-- Active production/rollback model remains `wrist_merged_v4` until v6 passes all gates.
+- `wrist_v6_group_clean_yolo11s` completed and was rejected after held-out evaluation.
+- Active local rollback model remains `wrist_merged_v4`; its historical evidence is contaminated and cannot support a clinical claim.
 
 ## Promotion gates for v6
 
@@ -61,4 +64,6 @@ All are required; mAP50 alone is not sufficient.
 
 ## Current bottom line
 
-Workflow capability is now near Brain parity, but model promotion is intentionally pending clean training and held-out evaluation. This remains AI-assisted review software, not a diagnostic system.
+Workflow tooling now matches Brain through Stage 3.5. Model evidence does not:
+v6 failed promotion and v4 is a contaminated rollback reference. This remains
+AI-assisted review software, not a diagnostic system.

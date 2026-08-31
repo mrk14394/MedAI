@@ -11,7 +11,7 @@ $Python = if (Test-Path -LiteralPath $BundledPython) {
 } else {
     (Get-Command python -ErrorAction Stop).Source
 }
-$Server = Join-Path $DashboardDir "server.py"
+$Server = Join-Path $DashboardDir "app_server.py"
 $LogDir = Join-Path $DashboardDir "runtime"
 $StatusLog = Join-Path $LogDir "startup.status.log"
 $OutLog = Join-Path $LogDir "server.stdout.log"
@@ -30,7 +30,7 @@ if (-not (Test-Path -LiteralPath $Server)) {
 }
 
 $Process = Start-Process -FilePath $Python `
-    -ArgumentList "`"$Server`"" `
+    -ArgumentList "`"$Server`" --no-browser" `
     -WorkingDirectory $RepoRoot `
     -WindowStyle Hidden `
     -RedirectStandardOutput $OutLog `

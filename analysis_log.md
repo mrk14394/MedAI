@@ -1,0 +1,26 @@
+# MedAI parity analysis log
+
+- 2026-08-31: Identified `D:/MedAI_Workspace/MedAI` as the shared source of truth behind the Desktop and `D:/MedAI+CHIRON/MedAI` junctions.
+- 2026-08-31: Preserved the existing dirty worktree; no reset, checkout, deletion, or overwrite was performed.
+- 2026-08-31: Read the Brain, Wrist, Anatomy, Tumor, CHIRON, Dashboard, and model-registry status artifacts.
+- 2026-08-31: Ran existing regression suites: Wrist 9/9, Anatomy 3/3, CHIRON 3/3, Dashboard 4/4 passed.
+- 2026-08-31: Confirmed Brain has Stage 3.4 review tooling but lacks a dedicated regression suite and Stage 3.5 metrics implementation.
+- 2026-08-31: Confirmed Wrist v6 completed 100 epochs and held-out evaluation, then failed promotion gates; the registry correctly stayed on v4 rollback.
+- 2026-08-31: Added shared expert-review clinical metrics, Brain/Wrist runners, checksums, confidence intervals, strict label parsing, and non-overwrite behavior.
+- 2026-08-31: Added Brain Stage 3 and shared-platform regression suites.
+- 2026-08-31: Added a machine-readable capability contract and generated JSON/Markdown parity audit.
+- 2026-08-31: Upgraded smoke preflight to validate Brain/Wrist workflows, configs, all active registry roles, and local model weights.
+- 2026-08-31: Hardened Brain and Wrist feedback import with strict schemas, duplicate detection, source checksums, summaries, and overwrite refusal.
+- 2026-08-31: Added `run_medai_checks.ps1` as the common regression, smoke, and audit entry point.
+- 2026-08-31: First common-suite run exposed missing shared dependency paths under bundled Python; runner was corrected to load `shared/pydeps` and `shared/pydeps_cuda` consistently.
+- 2026-08-31: Re-ran Brain non-clinical QA for existing session `20260722_021041`; generated the missing summary artifact and confirmed the documented 85-case bucket counts.
+- 2026-08-31: Final common suite passed 41/41 tests plus smoke preflight and capability audit, including versioned metrics report generation and overwrite refusal.
+- 2026-08-31: Wrote the parity development report with methods, results, reproducibility commands, runtime versions, and evidence checksums.
+- 2026-09-01: Replaced the launch path with one governed local web/desktop application while preserving the legacy server for compatibility.
+- 2026-09-01: Added strict module preflight: Brain/Wrist enable only when active weights resolve; Anatomy stays blocked and Medical5 stays legacy.
+- 2026-09-01: Added DICOM/TIFF/raster normalization to metadata-free PNG, multi-frame support, SHA-256 provenance, raw-staging deletion, and resource limits.
+- 2026-09-01: Installed pinned pydicom 3.0.2 pixel-data handlers in the ignored local runtime and added the dependency contract to `requirements.txt`.
+- 2026-09-01: Completed one HTTP DICOM-to-Brain CPU inference with return code 0 and 14 artifacts; verified zero retained DICOM files and no synthetic identifiers in the manifest.
+- 2026-09-01: Browser QC passed at 1440 px and 390 px with no overflow or console errors.
+- 2026-09-01: Built and smoke-tested `release/MedAI.exe` 1.0.0; final SHA-256 `be2e8f2973b53cfdfd639a2d96598584814d24de48cf0aa5ef8ba59380bfa05f`.
+- 2026-09-01: Final repository suite passed 53/53 tests plus governed smoke preflight and capability audit.

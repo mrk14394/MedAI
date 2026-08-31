@@ -1,14 +1,19 @@
 # Wrist current stage
 
-Updated: 2026-07-22
+Updated: 2026-08-31
 
 ## Active runtime
 
 - Role: `wrist_detection_primary`
 - Active/rollback model: `wrist_merged_v4`
 - Rejected run: `wrist_v5_clean_yolo11s` (stopped in epoch 1 after source-identity leakage audit)
-- Candidate: `wrist_v6_group_clean_yolo11s`
-- Candidate is not registered or active yet.
+- Rejected candidate: `wrist_v6_group_clean_yolo11s` (completed 100 epochs and held-out evaluation on 2026-07-27)
+- v6 is retained as an engineering artifact but is not registered or active.
+
+v6 was not promoted because mAP50-95 regressed from 0.5214 to 0.4410 and
+sensitivity at specificity >= 0.90 regressed from 0.9687 to 0.9169 versus the
+same-split v4 reference. The v4 comparison remains contaminated historical
+evidence and is not a clean clinical benchmark.
 
 ## Dataset lineage
 
@@ -29,20 +34,13 @@ The historical v4 test result is contaminated by exact and augmented/patient-rel
 # QA latest session
 .\wrist\run_wrist_qa.ps1
 
-# Train or resume clean candidate
-.\wrist\run_train_wrist_v6_group_clean.ps1
-.\wrist\run_train_wrist_v6_group_clean.ps1 -Resume
-
-# Evaluate candidate after training
-.\venv\Scripts\python.exe .\wrist\scripts\evaluate_wrist_model.py `
-  --weights .\shared\runs\detect\wrist_v6_group_clean_yolo11s\weights\best.pt `
-  --data .\datasets\wrist_merged_v6_group_clean\data.yaml `
-  --split test --name v6_group_clean_test
-
-# Optional watchdog for an already-running training process; evaluates only
-# after that process exits successfully and never changes the active registry.
-.\wrist\watch_and_evaluate_wrist_v6.ps1 -TrainingProcessId <PID>
+# Build metrics only after qualified expert feedback is available
+.\wrist\run_clinical_metrics.ps1 -InputCsv "path\to\validated_wrist_expert_feedback.csv"
 ```
+
+Do not retrain/tune against or repeatedly re-evaluate the frozen v6 test split.
+The historical training/evaluation commands remain in version control only for
+reproducibility.
 
 ## Visual output order
 
@@ -61,5 +59,7 @@ The Excel report opens on `Image Summary` and includes frozen/filterable high-co
 ## Known boundary
 
 Technical held-out evaluation and expert review tooling are available. Prospective clinical validation has not been performed, so the system remains a clinician-review aid only.
+
+Stage 3.5 metrics tooling is available, but expert-derived metric values are not.
 
 The v6 candidate training environment is intentionally pinned; see `wrist/TRAINING_ENVIRONMENT.md`. Newer upstream packages require an isolated compatibility run after model acceptance.
