@@ -45,6 +45,26 @@
       "access": "Stanford Redivis",
       "citation": "Rajpurkar P, Irvin J, Bagul A, et al. MURA: Large Dataset for Abnormality Detection in Musculoskeletal Radiographs. arXiv:1712.06957.",
       "status": "terms_review_required",
+      "local_intake_observation": {
+        "observed_at": "2026-09-01T06:18:24.713495+00:00",
+        "archive_name": "MURA.zip",
+        "archive_bytes": 3374985543,
+        "archive_sha256": "d95a96e1e8a4d035ae8f326d1e7498ff69fefa15c1bb072521cf596d542f2588",
+        "zip_entry_count": 40013,
+        "png_count": 40009,
+        "csv_count": 4,
+        "csv_entries": [
+          "MURA-v1.1/train_image_paths.csv",
+          "MURA-v1.1/train_labeled_studies.csv",
+          "MURA-v1.1/valid_image_paths.csv",
+          "MURA-v1.1/valid_labeled_studies.csv"
+        ],
+        "encrypted_entry_count": 0,
+        "unsafe_path_entry_count": 0,
+        "case_collision_count": 0,
+        "archive_extracted": false,
+        "verification_scope": "SHA-256 and ZIP central-directory audit complete; patient/study cross-check pending because the attachment-backed source path was withdrawn after the first audit."
+      },
       "known_limits": [
         "abnormality is broader than fracture",
         "study-level labels do not localize findings",

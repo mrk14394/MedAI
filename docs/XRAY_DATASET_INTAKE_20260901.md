@@ -16,10 +16,11 @@ to MedAI's multi-region musculoskeletal Anatomy module.
 
 ## Local artifact inventory
 
-The following sizes were observed during the intake. The attachment-backed
-files were no longer visible from the local shell at final audit time, so their
-SHA-256 and archive contents remain pending. Re-attach or restore them before
-training; do not assume a ZIP is complete from its filename.
+The following sizes were observed during the intake. `MURA.zip` was available
+long enough to complete a SHA-256 and ZIP central-directory audit. Other
+attachment-backed files were no longer visible from the local shell at final
+audit time, so their SHA-256 and archive contents remain pending. Do not assume
+a ZIP is complete from its filename.
 
 | Artifact | Observed bytes | Interpretation | Current intake status |
 |---|---:|---|---|
@@ -29,6 +30,7 @@ training; do not assume a ZIP is complete from its filename.
 | `images_part1` … `images_part4` | not observed | GRAZPEDWRI-DX image archives | **Missing**; Anatomy cannot train on GRAZ images yet |
 | `mura-classification-baseline.ipynb` | 67,878 | third-party notebook | Reference only; never execute before code review |
 | `Mura-Stanford-Bone-Xray-abnormalities-detection-master.zip` | 4,322,406 | repository-sized archive, not the 40,561-image MURA dataset | Code only until proven otherwise |
+| `MURA.zip` | 3,374,985,543 | MURA v1.1 public train/valid archive | SHA-256 and safe central-directory audit passed; patient/study cross-check pending |
 | `vindr-cxr-main.zip` | 7,590 | repository-sized archive | Support code only; not VinDr-CXR DICOM data |
 | `chexpert_plus.apa` | 105 | citation export | Reference metadata, not image/report data |
 | `CheXNet_Radiologist-Level_Pneumonia_Detection_on_C.pdf` | 566,172 | paper | Reference |
@@ -37,6 +39,13 @@ training; do not assume a ZIP is complete from its filename.
 | `arXivPreprint.pdf` | 499,745 | ambiguous filename | Resolve title/DOI from PDF metadata after re-attach |
 | `Trustworthy deep learning framework for the detection of abnormalities in X-ray shoulder images.pdf` | 7,296,254 | paper | Reference for MURA/shoulder methods |
 | `s41597-022-01498-w.pdf` | 1,534,477 | VinDr-CXR data descriptor | Reference |
+
+Verified `MURA.zip` SHA-256:
+`d95a96e1e8a4d035ae8f326d1e7498ff69fefa15c1bb072521cf596d542f2588`.
+The archive contains 40,013 files: 40,009 PNG images and the four official
+train/valid image-path and labeled-study CSV files under `MURA-v1.1/`. No
+encrypted entries, unsafe ZIP paths, or case-insensitive filename collisions
+were found. The archive was not extracted.
 
 The raw files and extracted datasets are ignored by Git. Git stores only
 registries, checksums, audit reports, citations, code, and reproducibility

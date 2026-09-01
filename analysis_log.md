@@ -38,3 +38,8 @@
 - 2026-09-01: Added a governed training-run layout separating config, provenance, metrics, figures, checkpoints, logs, evaluation, and native trainer recovery files; integrated it into the FracAtlas v8 context trainer.
 - 2026-09-01: Full repository verification passed 65/65 unit tests, governed smoke preflight, JSON registry parsing, Python compilation, diff checks, and a real non-extracting intake-audit CLI run.
 - 2026-09-01: Follow-up `folder_structure.zip` attachment was not materialized at its UI-reported Downloads path or under the searched attachment temp, Documents, or ignored MedAI raw-data roots; no checksum, extraction, or completeness claim was produced.
+- 2026-09-01: Received the user's clarification that `14825193.zip` is GRAZPEDWRI-DX and `MURA.zip` is MURA v1.1, supplied as attachment-backed archives because local disk space is constrained.
+- 2026-09-01: Measured 13.77 GiB free on C and 64.04 GiB free on D; did not copy or extract either large archive.
+- 2026-09-01: Completed a read-only audit of `MURA.zip`: 3,374,985,543 bytes; SHA-256 `d95a96e1e8a4d035ae8f326d1e7498ff69fefa15c1bb072521cf596d542f2588`; 40,013 files comprising 40,009 PNG and four official MURA v1.1 train/valid CSV files; zero encrypted entries, unsafe paths, or case-insensitive collisions.
+- 2026-09-01: The MURA attachment path was withdrawn after the first audit, so no second-pass CSV patient/study leakage audit or extraction was performed; `14825193.zip` was not materialized and remains pending.
+- 2026-09-01: A follow-up 30-second exact-path watch for `14825193.zip` also found no materialized file; no GRAZ checksum, completeness, or extraction claim was made.
