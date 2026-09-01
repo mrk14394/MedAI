@@ -52,6 +52,11 @@ the result as either `eligible_for_clinician_review_not_auto_promotion` or
 .\anatomy\run_train_anatomy_multisource_v9.ps1 -Resume
 ```
 
+For a detached long run, `watch_and_evaluate_anatomy_v9.ps1` can wait on the
+recorded training PID and opens the frozen cohorts only when the process exits
+successfully, the run manifest says `completed`, and `checkpoints/best.pt`
+exists.
+
 ## MURA v1.1 ZIP-streaming candidate
 
 The MURA pipeline reads images directly from the 3.14 GiB ZIP. It performs a
