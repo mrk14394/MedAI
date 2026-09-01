@@ -37,3 +37,4 @@
 - 2026-09-01: Added a read-only local intake auditor that hashes artifacts, inspects ZIP paths without extraction, summarizes CSV schemas without row contents, and inspects notebooks without execution.
 - 2026-09-01: Added a governed training-run layout separating config, provenance, metrics, figures, checkpoints, logs, evaluation, and native trainer recovery files; integrated it into the FracAtlas v8 context trainer.
 - 2026-09-01: Full repository verification passed 65/65 unit tests, governed smoke preflight, JSON registry parsing, Python compilation, diff checks, and a real non-extracting intake-audit CLI run.
+- 2026-09-01: Follow-up `folder_structure.zip` attachment was not materialized at its UI-reported Downloads path or under the searched attachment temp, Documents, or ignored MedAI raw-data roots; no checksum, extraction, or completeness claim was produced.
