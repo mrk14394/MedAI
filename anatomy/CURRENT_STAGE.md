@@ -1,10 +1,23 @@
 # MedAI Anatomy Current Stage
 
-Updated: 2026-08-31
+Updated: 2026-09-01
 
 ## Current state
 
 **Stage 3.5 experimental tooling ready — no active model**
+
+An Anatomy v9 upgrade run is now in progress. Its fracture detector trains on
+FracAtlas v7 plus all 20,327 GRAZPEDWRI-DX images while preserving the existing
+source splits. The build audit covers 24,323 source images, confirms zero exact
+content overlap across splits, and confirms zero GRAZ patient overlap across
+train/validation/test. Only train and validation are hardlinked into the v9
+training tree; the 513-image FracAtlas and 3,775-image GRAZ test cohorts remain
+outside it until the locked post-training evaluation.
+
+The separate MURA v1.1 ZIP-streaming trainer is implemented and tested for
+study-level abnormality plus seven-region anatomy classification. Full MURA
+training is waiting for the previously audited `MURA.zip` attachment to return
+to a readable path. MURA is not mixed into fracture-localization labels.
 
 Both completed FracAtlas candidates are governed as rejected engineering
 artifacts:
@@ -52,6 +65,9 @@ localization review reproducible; it does not repair or conceal the failure.
 - Perform clinician-guided review of small-fracture false negatives and labels.
 - Train a region-aware/two-stage candidate using train/validation only.
 - Predeclare subgroup and promotion gates before one locked external test.
+
+These first four engineering steps are implemented by Anatomy v9. The active
+registry remains unchanged while training/evaluation is incomplete.
 
 Anatomy remains research engineering only and must not be presented as an
 active fracture-screening workflow.
