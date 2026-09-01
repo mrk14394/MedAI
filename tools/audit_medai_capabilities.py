@@ -26,7 +26,7 @@ def resolve_weight(root: Path, registry_path: Path, raw: str) -> Path:
     return path if path.is_absolute() else registry_path.parent / path
 
 
-def check_roles(root: Path, roles: list[str]) -> tuple[bool, list[str]]:
+def check_roles(root: Path, roles: list[str], group: str = "active_models") -> tuple[bool, list[str]]:
     registry_path = root / "shared/MODEL_REGISTRY.json"
     if not registry_path.is_file():
         return False, ["missing shared/MODEL_REGISTRY.json"]
@@ -34,10 +34,10 @@ def check_roles(root: Path, roles: list[str]) -> tuple[bool, list[str]]:
     details: list[str] = []
     okay = True
     for role in roles:
-        model_name = registry.get("active_models", {}).get(role)
+        model_name = registry.get(group, {}).get(role)
         if not model_name:
             okay = False
-            details.append(f"role {role}: not active")
+            details.append(f"role {role}: missing from {group}")
             continue
         model = registry.get("models", {}).get(model_name, {})
         raw = model.get("weights", {}).get("pt")
@@ -48,7 +48,8 @@ def check_roles(root: Path, roles: list[str]) -> tuple[bool, list[str]]:
         weight = resolve_weight(root, registry_path, raw)
         exists = weight.is_file()
         okay &= exists
-        details.append(f"role {role}: {model_name} ({'weight present' if exists else 'weight missing'})")
+        role_kind = "candidate" if group == "candidate_models" else "active"
+        details.append(f"{role_kind} role {role}: {model_name} ({'weight present' if exists else 'weight missing'})")
     return okay, details
 
 
@@ -86,12 +87,22 @@ def audit_module(root: Path, name: str, module: dict[str, Any], capability_names
         else:
             path_ok, path_details = check_paths(root, spec.get("paths", []))
             role_ok, role_details = check_roles(root, spec.get("roles", []))
+            candidate_ok, candidate_details = check_roles(
+                root, spec.get("candidate_roles", []), "candidate_models"
+            )
             details.extend(path_details)
             details.extend(role_details)
+            details.extend(candidate_details)
             if spec.get("note"):
                 details.append(str(spec["note"]))
-            has_evidence_definition = bool(spec.get("paths") or spec.get("roles"))
-            status = "available" if has_evidence_definition and path_ok and role_ok else "missing"
+            has_evidence_definition = bool(
+                spec.get("paths") or spec.get("roles") or spec.get("candidate_roles")
+            )
+            status = (
+                "available"
+                if has_evidence_definition and path_ok and role_ok and candidate_ok
+                else "missing"
+            )
         results[capability] = {"status": status, "details": details}
 
     denominator = len(capability_names)

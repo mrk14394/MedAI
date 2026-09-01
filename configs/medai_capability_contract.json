@@ -1,10 +1,10 @@
 {
   "schema_version": 1,
-  "updated": "2026-08-31",
+  "updated": "2026-09-01",
   "scope": "MedAI imaging modules; CHIRON and Dashboard are supporting workflow services",
   "capabilities": {
     "local_inference": {"stage": "1", "label": "Local inference workflow"},
-    "model_governance": {"stage": "1", "label": "Versioned active-model governance"},
+    "model_governance": {"stage": "1", "label": "Versioned model governance"},
     "reproducible_provenance": {"stage": "2", "label": "Dataset/run provenance"},
     "technical_evaluation": {"stage": "2", "label": "Held-out technical evaluation"},
     "engineering_qa": {"stage": "3.1", "label": "Case-level engineering QA"},
@@ -59,22 +59,22 @@
     },
     "anatomy": {
       "lifecycle": "experimental_candidate_only",
-      "declared_tooling_stage": "2 experimental evaluation",
-      "evidence_stage": "2 rejected technical candidate",
-      "governance_decision": "v7 and v8 are DO NOT REGISTER / DO NOT PROMOTE",
+      "declared_tooling_stage": "3.5 experimental tooling ready",
+      "evidence_stage": "2 rejected technical candidate; expert feedback absent",
+      "governance_decision": "v8 is registered only as an experimental candidate; DO NOT PROMOTE",
       "checks": {
-        "local_inference": {"blocked": "No candidate passed localization and safety gates"},
-        "model_governance": {"blocked": "No active role is allowed until a candidate passes promotion gates"},
+        "local_inference": {"paths": ["anatomy/run_anatomy_assistant.ps1", "anatomy/scripts/anatomy_local_assistant.py", "anatomy/anatomy_local_assistant_config.json"]},
+        "model_governance": {"candidate_roles": ["anatomy_detection_experimental"], "note": "Candidate registry is intentionally separate from active_models; promotion remains prohibited"},
         "reproducible_provenance": {"paths": ["datasets/fracatlas_v8_context_yolo/provenance.json", "anatomy/ANATOMY_FRACATLAS_V8_CONTEXT_QC.md"]},
         "technical_evaluation": {"paths": ["anatomy/evaluations/fracatlas_v8_context_yolo11s_test/evaluation_summary.json", "anatomy/evaluations/fracatlas_v8_context_yolo11s_test/operating_points.csv"]},
-        "engineering_qa": {"blocked": "No promoted candidate; next workflow requires region guard and case-level QA"},
-        "review_pack": {"blocked": "Deferred until localization gates pass"},
-        "feedback_import": {"blocked": "No approved review pack/schema yet"},
-        "clinical_metrics": {"blocked": "Shared adapter exists but there is no approved Anatomy review cohort"},
+        "engineering_qa": {"paths": ["anatomy/run_anatomy_qa.ps1", "anatomy/scripts/run_anatomy_qa.py", "shared/medai_extensions/anatomy_input_guard_tools.py"]},
+        "review_pack": {"paths": ["anatomy/run_build_anatomy_review_pack.ps1", "anatomy/scripts/build_anatomy_review_pack.py"]},
+        "feedback_import": {"paths": ["anatomy/run_feedback_import.ps1", "anatomy/scripts/import_anatomy_expert_feedback.py"]},
+        "clinical_metrics": {"paths": ["anatomy/run_clinical_metrics.ps1", "tools/build_clinical_metrics_report.py"]},
         "regression_tests": {"paths": ["anatomy/tests/test_*.py", "shared/tests/test_*.py"]},
         "expert_validation": {"blocked": "No clinician error review"},
         "external_validation": {"blocked": "No patient/study-grouped independent external cohort"},
-        "dicom_privacy": {"blocked": "Not implemented"}
+        "dicom_privacy": {"blocked": "Local DICOM/TIFF ingestion now strips metadata and deletes raw web staging files, but formal de-identification validation is not complete"}
       }
     },
     "tumor": {

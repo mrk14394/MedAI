@@ -29,8 +29,8 @@ inference and deletes the raw staging copy after normalization. The audit
 manifest contains only technical rendering fields and SHA-256 hashes; use
 pseudonymous case references only.
 
-The UI calls only the active governed Brain and Wrist assistants and displays
-their generated visual panels, heatmaps, reports, and logs. Anatomy remains
-visible but disabled until a candidate passes promotion gates; legacy
-Tumor/Medical5 is not runnable. The app does not alter model thresholds or the
-active model registry.
+The UI calls the active governed Brain and Wrist assistants plus the separately
+governed Anatomy experimental candidate. Anatomy is selectable, but every
+screen and artifact identifies it as experimental and human-review-required;
+it is never added to `active_models`. Legacy Tumor/Medical5 is not runnable.
+The app does not alter model thresholds or registry roles.

@@ -113,6 +113,7 @@ main { padding: 24px 0 60px; }
   background: linear-gradient(150deg, #141b1d, #0d1112);
 }
 .module-card.ready { border-top: 2px solid var(--ok); }
+.module-card.experimental { border-top: 2px solid #f59e0b; }
 .module-card.blocked { border-top: 2px solid var(--warn); }
 .module-card.legacy, .module-card.setup_required { opacity: .72; }
 .module-card.skeleton { animation: pulse 1.5s infinite; }
@@ -120,6 +121,7 @@ main { padding: 24px 0 60px; }
 .module-code { color: var(--accent); font: 700 10px/1 monospace; text-transform: uppercase; letter-spacing: .14em; }
 .state-dot { color: var(--muted); font-size: 10px; text-transform: uppercase; }
 .module-card.ready .state-dot { color: var(--ok); }
+.module-card.experimental .state-dot { color: #f59e0b; }
 .module-card.blocked .state-dot { color: var(--warn); }
 .module-card h3 { margin: 30px 0 5px; font-size: 15px; }
 .module-card p, .module-card small { display: block; color: var(--muted); }

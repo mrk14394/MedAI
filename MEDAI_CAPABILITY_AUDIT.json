@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-08-31T19:32:26.258137+00:00",
+  "generated_at": "2026-09-01T04:11:42.882391+00:00",
   "root": "D:\\MedAI_Workspace\\MedAI",
   "contract": "D:\\MedAI_Workspace\\MedAI\\configs\\medai_capability_contract.json",
   "capabilities": {
@@ -10,7 +10,7 @@
     },
     "model_governance": {
       "stage": "1",
-      "label": "Versioned active-model governance"
+      "label": "Versioned model governance"
     },
     "reproducible_provenance": {
       "stage": "2",
@@ -77,8 +77,8 @@
         "model_governance": {
           "status": "available",
           "details": [
-            "role brain_detection_primary: brain_merged_v3s (weight present)",
-            "role brain_classification_primary: brain_resnet18_epic_merged (weight present)"
+            "active role brain_detection_primary: brain_merged_v3s (weight present)",
+            "active role brain_classification_primary: brain_resnet18_epic_merged (weight present)"
           ]
         },
         "reproducible_provenance": {
@@ -173,7 +173,7 @@
         "model_governance": {
           "status": "available",
           "details": [
-            "role wrist_detection_primary: wrist_merged_v4 (weight present)"
+            "active role wrist_detection_primary: wrist_merged_v4 (weight present)"
           ]
         },
         "reproducible_provenance": {
@@ -248,25 +248,28 @@
     "anatomy": {
       "module": "anatomy",
       "lifecycle": "experimental_candidate_only",
-      "declared_tooling_stage": "2 experimental evaluation",
-      "evidence_stage": "2 rejected technical candidate",
-      "governance_decision": "v7 and v8 are DO NOT REGISTER / DO NOT PROMOTE",
+      "declared_tooling_stage": "3.5 experimental tooling ready",
+      "evidence_stage": "2 rejected technical candidate; expert feedback absent",
+      "governance_decision": "v8 is registered only as an experimental candidate; DO NOT PROMOTE",
       "parity_score": {
-        "available": 3,
+        "available": 9,
         "target": 12,
-        "fraction": 0.25
+        "fraction": 0.75
       },
       "checks": {
         "local_inference": {
-          "status": "blocked",
+          "status": "available",
           "details": [
-            "No candidate passed localization and safety gates"
+            "anatomy/run_anatomy_assistant.ps1: present",
+            "anatomy/scripts/anatomy_local_assistant.py: present",
+            "anatomy/anatomy_local_assistant_config.json: present"
           ]
         },
         "model_governance": {
-          "status": "blocked",
+          "status": "available",
           "details": [
-            "No active role is allowed until a candidate passes promotion gates"
+            "candidate role anatomy_detection_experimental: anatomy_fracatlas_v8_context (weight present)",
+            "Candidate registry is intentionally separate from active_models; promotion remains prohibited"
           ]
         },
         "reproducible_provenance": {
@@ -284,27 +287,32 @@
           ]
         },
         "engineering_qa": {
-          "status": "blocked",
+          "status": "available",
           "details": [
-            "No promoted candidate; next workflow requires region guard and case-level QA"
+            "anatomy/run_anatomy_qa.ps1: present",
+            "anatomy/scripts/run_anatomy_qa.py: present",
+            "shared/medai_extensions/anatomy_input_guard_tools.py: present"
           ]
         },
         "review_pack": {
-          "status": "blocked",
+          "status": "available",
           "details": [
-            "Deferred until localization gates pass"
+            "anatomy/run_build_anatomy_review_pack.ps1: present",
+            "anatomy/scripts/build_anatomy_review_pack.py: present"
           ]
         },
         "feedback_import": {
-          "status": "blocked",
+          "status": "available",
           "details": [
-            "No approved review pack/schema yet"
+            "anatomy/run_feedback_import.ps1: present",
+            "anatomy/scripts/import_anatomy_expert_feedback.py: present"
           ]
         },
         "clinical_metrics": {
-          "status": "blocked",
+          "status": "available",
           "details": [
-            "Shared adapter exists but there is no approved Anatomy review cohort"
+            "anatomy/run_clinical_metrics.ps1: present",
+            "tools/build_clinical_metrics_report.py: present"
           ]
         },
         "regression_tests": {
@@ -329,7 +337,7 @@
         "dicom_privacy": {
           "status": "blocked",
           "details": [
-            "Not implemented"
+            "Local DICOM/TIFF ingestion now strips metadata and deletes raw web staging files, but formal de-identification validation is not complete"
           ]
         }
       }

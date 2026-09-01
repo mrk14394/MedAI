@@ -1,0 +1,20 @@
+{
+  "confidence_threshold": 0.05,
+  "iou_threshold": 0.70,
+  "imgsz": 640,
+  "max_detections": 10,
+  "input_guard": {
+    "enabled": true,
+    "minimum_short_side": 256,
+    "minimum_dynamic_range": 35.0,
+    "colorfulness_threshold": 24.0,
+    "mean_saturation_threshold": 45.0,
+    "high_saturation_ratio_threshold": 0.015,
+    "minimum_aspect_ratio": 0.30,
+    "maximum_aspect_ratio": 3.20
+  },
+  "operating_point_source": "anatomy/evaluations/fracatlas_v8_context_yolo11s_test/evaluation_summary.json",
+  "lifecycle": "experimental_candidate_only",
+  "promotion_status": "DO_NOT_PROMOTE",
+  "note": "Threshold 0.05 is the predeclared v8 engineering operating point. Confidence is uncalibrated and every result requires human review."
+}

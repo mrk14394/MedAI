@@ -1,4 +1,4 @@
-# MedAI Local Review 1.0.0
+# MedAI Local Review 1.1.0
 
 `MedAI.exe` is the Windows desktop launcher for the same local web application
 served by `dashboard/app_server.py`. It bundles the UI and local HTTP server,

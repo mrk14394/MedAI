@@ -25,6 +25,19 @@ class AppServerTests(unittest.TestCase):
         self.assertEqual(command[command.index("--patient") + 1], "BRAIN-1")
         self.assertNotIn("shell=True", command)
 
+    def test_build_command_supports_governed_anatomy_candidate(self):
+        command = app_server.build_command(
+            "anatomy",
+            Path("input"),
+            Path("output"),
+            "ANATOMY-1",
+            "cpu",
+            root=app_server.ROOT,
+            python_executable=Path("python.exe"),
+        )
+        self.assertIn("anatomy_local_assistant.py", command[1])
+        self.assertEqual(command[command.index("--patient") + 1], "ANATOMY-1")
+
     def test_public_job_hides_paths_and_commands(self):
         public = app_server.public_job(
             {
@@ -83,10 +96,10 @@ class AppServerTests(unittest.TestCase):
             app_server.RUNTIME_ROOT = previous_root
             app_server.JOBS.clear()
 
-    def test_actual_catalog_blocks_unapproved_modules(self):
+    def test_actual_catalog_exposes_candidate_without_promoting_it(self):
         catalog = {item["id"]: item for item in app_server.module_catalog()}
-        self.assertEqual(catalog["anatomy"]["status"], "blocked")
-        self.assertFalse(catalog["anatomy"]["enabled"])
+        self.assertEqual(catalog["anatomy"]["status"], "experimental")
+        self.assertTrue(catalog["anatomy"]["enabled"])
         self.assertEqual(catalog["tumor"]["status"], "legacy")
 
 

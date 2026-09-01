@@ -1,6 +1,6 @@
 # MedAI parity development report
 
-**Date:** 2026-08-31 (Asia/Bangkok)
+**Date:** 2026-08-31; Anatomy workflow follow-up 2026-09-01 (Asia/Bangkok)
 **Scope:** Brain, Wrist, Anatomy, Tumor legacy, CHIRON, and Dashboard
 **Method:** repository/artifact audit, capability contract, regression tests,
 governed smoke preflight, and non-clinical Brain QA refresh
@@ -12,14 +12,14 @@ governed smoke preflight, and non-clinical Brain QA refresh
 |---|---|---|---:|---|
 | Brain | Stage 3.5 tooling ready | Expert ground truth absent | 9/12 | Active research workflow; not clinical-grade |
 | Wrist | Stage 3.5 tooling ready | v6 failed promotion; expert review absent | 9/12 | Keep v4 as contaminated rollback only; do not promote v6 |
-| Anatomy | Stage 2 experiment | v7 and v8 failed promotion | 3/12 | No active model or inference role |
+| Anatomy | Stage 3.5 experimental tooling ready | v7 and v8 failed promotion; expert review absent | 9/12 | v8 candidate role only; no active promotion |
 | Tumor/Medical5 | Legacy compatibility | Deprecated low-performance model | N/A | Superseded by Brain; excluded from parity target |
 
-Brain and Wrist now have the same workflow-tooling level through feedback
-import and expert-review metrics generation. They do not have equal clinical
-evidence, and neither is validated for autonomous or diagnostic use. Anatomy
-must remain below workflow parity because its model-performance and data gates
-failed; adding an attractive UI or heatmap would not repair localization.
+Brain, Wrist, and Anatomy now have the same workflow-tooling level through
+feedback import and expert-review metrics generation. They do not have equal
+model performance or clinical evidence. Anatomy is exposed only as an
+experimental workflow; tooling parity does not repair its failed localization
+and safety gates.
 
 ## Methods
 
@@ -67,15 +67,18 @@ failed; adding an attractive UI or heatmap would not repair localization.
 - v8 context-crop QC score: 6.7/10; localization recall decreased to 0.2609.
 - v8 improved image sensitivity from 0.6032 to 0.7143 but increased false
   positives from 31 to 45 and did not solve localization.
-- Both candidates remain `DO NOT REGISTER / DO NOT PROMOTE`; no active Anatomy
-  inference role was created.
+- v7 remains unregistered. v8 is registered under `candidate_models` only with
+  `DO_NOT_PROMOTE`; no active Anatomy role was created.
+- Experimental local inference, technical/region-unverified input guard,
+  case-level QA, review pack, strict feedback import, and clinical metrics are
+  available for reproducible expert error analysis.
 
 ### Supporting services
 
 - CHIRON safety-checklist tests pass; it remains a workflow assistant and does
   not diagnose, prescribe, or calculate doses.
-- Dashboard tests pass and it remains local-only for Brain/Wrist. Anatomy is
-  intentionally not exposed because no candidate passed promotion gates.
+- Dashboard tests pass and it remains local-only. Anatomy is selectable with an
+  `experimental` status and cannot be mistaken for an active/promoted model.
 
 ## Implemented improvements
 
@@ -84,10 +87,10 @@ failed; adding an attractive UI or heatmap would not repair localization.
   Wilson 95% intervals.
 - Strict handling of missing/uncertain/invalid expert labels; undefined metrics
   remain not-estimable instead of being replaced by zero.
-- Brain and Wrist feedback import now validates schemas and allowed values,
+- Brain, Wrist, and Anatomy feedback import validates schemas and allowed values,
   rejects duplicate identities, records source SHA-256, writes summaries, and
   refuses overwrite.
-- Brain and Wrist Stage 3.5 PowerShell runners.
+- Brain, Wrist, and Anatomy Stage 3.5 PowerShell runners.
 - Machine-readable capability contract plus generated JSON/Markdown audit.
 - Active model-registry role/weight validation and safer research-only wording.
 - Governed smoke preflight updated from legacy Tumor-centric checks to current
@@ -103,10 +106,10 @@ failed; adding an attractive UI or heatmap would not repair localization.
 | Shared metrics, audit, registry | 12 |
 | Brain Stage 3 | 7 |
 | Wrist workflow and feedback | 12 |
-| Anatomy geometry | 3 |
+| Anatomy geometry and experimental workflow | 9 |
 | CHIRON safety workflow | 3 |
-| Dashboard security/routing | 4 |
-| **Total** | **41** |
+| Dashboard security/routing | 17 |
+| **Total** | **60** |
 
 The smoke preflight also imported OpenCV, NumPy, pandas, openpyxl, and
 Ultralytics; loaded all governed configs; and resolved every active registry

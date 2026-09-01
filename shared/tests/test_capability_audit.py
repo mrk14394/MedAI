@@ -26,9 +26,12 @@ class CapabilityAuditTests(unittest.TestCase):
             check = self.audit["modules"][module]["checks"]["model_governance"]
             self.assertEqual(check["status"], "available", check["details"])
 
-    def test_rejected_anatomy_candidate_is_not_reported_as_active(self) -> None:
+    def test_rejected_anatomy_candidate_has_tooling_without_active_promotion(self) -> None:
         check = self.audit["modules"]["anatomy"]["checks"]["model_governance"]
-        self.assertEqual(check["status"], "blocked")
+        self.assertEqual(check["status"], "available", check["details"])
+        self.assertNotIn("anatomy_detection_experimental", registry.list_roles())
+        self.assertIn("anatomy_detection_experimental", registry.list_candidate_roles())
+        self.assertEqual(registry.candidate_validation_issues(), [])
 
     def test_legacy_tumor_is_excluded_from_parity_score(self) -> None:
         self.assertIsNone(self.audit["modules"]["tumor"]["parity_score"])

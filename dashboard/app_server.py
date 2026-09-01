@@ -28,7 +28,7 @@ from urllib.request import urlopen
 
 
 APP_NAME = "MedAI Local Review"
-APP_VERSION = "1.0.0"
+APP_VERSION = "1.1.0"
 HOST = "127.0.0.1"
 DEFAULT_PORT = 8765
 ALLOWED_EXTENSIONS = {
@@ -148,9 +148,10 @@ def build_command(
     scripts = {
         "brain": root / "brain/scripts/brain_local_assistant_upgraded.py",
         "wrist": root / "wrist/scripts/wrist_local_assistant_upgraded.py",
+        "anatomy": root / "anatomy/scripts/anatomy_local_assistant.py",
     }
     if modality not in scripts:
-        raise ValueError("modality must be brain or wrist")
+        raise ValueError("modality must be brain, wrist, or anatomy")
     script = scripts[modality]
     if not script.is_file():
         raise RuntimeError(f"Inference script is missing: {script.name}")
@@ -197,6 +198,12 @@ def module_catalog(root: Path | None = None) -> list[dict]:
             "roles": ["wrist_detection_primary"],
             "script": "wrist/scripts/wrist_local_assistant_upgraded.py",
         },
+        "anatomy": {
+            "label": "Anatomy fracture · experimental X-ray",
+            "roles": [],
+            "candidate_roles": ["anatomy_detection_experimental"],
+            "script": "anatomy/scripts/anatomy_local_assistant.py",
+        },
     }
     catalog: list[dict] = []
     inference_python = resolve_inference_python(root)
@@ -215,14 +222,21 @@ def module_catalog(root: Path | None = None) -> list[dict]:
             weight = model.get("weights", {}).get("pt")
             if not model_name or not weight or not _resolve_weight(root, weight).is_file():
                 issues.append(f"active weight unavailable: {role}")
+        for role in definition.get("candidate_roles", []):
+            model_name = registry.get("candidate_models", {}).get(role)
+            model = registry.get("models", {}).get(model_name, {})
+            weight = model.get("weights", {}).get("pt")
+            if not model_name or not weight or not _resolve_weight(root, weight).is_file():
+                issues.append(f"candidate weight unavailable: {role}")
         audit = audit_modules.get(module, {})
         score = audit.get("parity_score") or {}
+        ready_status = "experimental" if module == "anatomy" else "ready"
         catalog.append(
             {
                 "id": module,
                 "label": definition["label"],
                 "enabled": not issues,
-                "status": "ready" if not issues else "setup_required",
+                "status": ready_status if not issues else "setup_required",
                 "stage": audit.get("declared_tooling_stage", "research workflow"),
                 "capabilities": score.get("available"),
                 "capability_target": score.get("target"),
@@ -231,23 +245,6 @@ def module_catalog(root: Path | None = None) -> list[dict]:
             }
         )
 
-    anatomy = audit_modules.get("anatomy", {})
-    anatomy_score = anatomy.get("parity_score") or {}
-    catalog.append(
-        {
-            "id": "anatomy",
-            "label": "Anatomy fracture · experimental",
-            "enabled": False,
-            "status": "blocked",
-            "stage": anatomy.get("declared_tooling_stage", "2 experimental evaluation"),
-            "capabilities": anatomy_score.get("available", 3),
-            "capability_target": anatomy_score.get("target", 12),
-            "decision": anatomy.get(
-                "governance_decision", "No candidate passed localization and safety gates"
-            ),
-            "issues": ["No candidate is approved for registry activation"],
-        }
-    )
     catalog.append(
         {
             "id": "tumor",
@@ -671,7 +668,7 @@ class Handler(BaseHTTPRequestHandler):
         case_ref = safe_token(fields.get("case_ref", ""), "DEMO-CASE")
         device = str(fields.get("device", "cpu")).lower()
         modules = {item["id"]: item for item in module_catalog(ROOT)}
-        if modality not in {"brain", "wrist"} or device not in {"cpu", "0"}:
+        if modality not in {"brain", "wrist", "anatomy"} or device not in {"cpu", "0"}:
             self._json(400, {"error": "Invalid modality or device"})
             return
         if not modules[modality]["enabled"]:

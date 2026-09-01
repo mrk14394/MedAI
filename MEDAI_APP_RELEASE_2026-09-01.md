@@ -1,4 +1,4 @@
-# MedAI Local Review 1.0.0 release report
+# MedAI Local Review 1.1.0 release report
 
 **Date:** 2026-09-01 (Asia/Bangkok)
 **Targets:** local web application and Windows x64 executable
@@ -9,9 +9,9 @@
 | Artifact | Value |
 |---|---|
 | Windows launcher | `release/MedAI.exe` |
-| File version | 1.0.0 |
-| Size | 9,405,299 bytes |
-| SHA-256 | `be2e8f2973b53cfdfd639a2d96598584814d24de48cf0aa5ef8ba59380bfa05f` |
+| File version | 1.1.0 |
+| Size | 9,405,099 bytes |
+| SHA-256 | `f742627274a838771c8704c46c26be91a20c224bdbb0b3aa5232a58db16fca94` |
 | Checksum file | `release/MedAI.exe.sha256` |
 | Web entry point | `dashboard/app_server.py` |
 | Build tool | PyInstaller 6.22.2, Python 3.12.13, Windows x64 |
@@ -27,8 +27,10 @@ of duplicating multi-gigabyte research assets inside the launcher.
 - Opens the same responsive UI in desktop and web modes.
 - Enables Brain and Wrist only when scripts, active registry roles, weights,
   and a Python runtime resolve locally.
-- Shows Anatomy as blocked and Medical5/Tumor as legacy instead of exposing
-  rejected/deprecated models.
+- Enables Anatomy as `experimental` only when its separately governed
+  candidate role, script, weight, and runtime resolve. It is never promoted to
+  `active_models`.
+- Shows Medical5/Tumor as legacy instead of exposing the deprecated model.
 - Serializes inference jobs to prevent concurrent GPU/CPU model contention.
 - Persists job status and artifacts across app restarts.
 - Uses a per-process random session token for state-changing HTTP requests.
@@ -60,7 +62,7 @@ SOPInstanceUID in the manifest.
 
 ## Verification evidence
 
-- 53/53 repository unit/regression tests passed.
+- 60/60 repository unit/regression tests passed.
 - Governed smoke preflight passed for imports, sources, JSON config, and every
   active model registry weight.
 - Synthetic 16-bit multi-page TIFF test passed.
@@ -70,10 +72,16 @@ SOPInstanceUID in the manifest.
   and JPEG 2000 Lossless encode/decode paths.
 - End-to-end HTTP DICOM upload to Brain inference completed on CPU with return
   code 0 and 14 artifacts. The raw DICOM count after normalization was zero.
+- End-to-end HTTP DICOM upload to Anatomy experimental inference completed on
+  CPU with 12 artifacts. Raw staging was deleted, no DICOM was retained in the
+  output, and the test patient identifiers were absent from the manifest.
+- The Anatomy inference-to-QA-to-review-pack-to-feedback-to-metrics chain
+  completed end to end on a held-out FracAtlas image.
 - Browser QC passed at 1440 px and 390 px widths: four module cards, two ready
   modules, no horizontal overflow, and no console errors.
-- The built executable reported `desktop=true`, Brain/Wrist ready, all six
-  input families, matching file version/checksum, and shut down cleanly.
+- The built executable reported `desktop=true`, Brain/Wrist ready, Anatomy
+  experimental at 9/12 tooling capabilities, all six input families, matching
+  file version/checksum, and shut down cleanly.
 
 ## Reproduction
 

@@ -36,7 +36,7 @@ New work should prefer brain/.
 Wrist fracture workflow.
 
 ### dashboard/
-Local-only Brain/Wrist web and Windows review app. Start the web version:
+Local-only Brain/Wrist/Anatomy web and Windows review app. Start the web version:
 
 ```powershell
 .\dashboard\run_dashboard.ps1
@@ -60,9 +60,10 @@ Safety-bounded medicine-ward checklist and handover prototype. It does not
 prescribe, calculate doses, or authorize care.
 
 ### anatomy/
-Governed expansion to other body regions. The first candidate is a non-active
-FracAtlas fracture-localization engineering baseline. Both v7 and v8 failed
-promotion gates; see `anatomy/CURRENT_STAGE.md`.
+Governed expansion to other body regions. FracAtlas v8 is available through an
+experimental inference, QA, review-pack, feedback, and metrics workflow, but it
+remains in `candidate_models` rather than `active_models` because it failed
+promotion gates. See `anatomy/CURRENT_STAGE.md`.
 
 ## Brain Roadmap
 

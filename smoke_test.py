@@ -4,10 +4,10 @@ Purpose:
 
 What it checks:
     - Python package imports used by local training/inference
-    - Presence of the current Brain and Wrist workflows
+    - Presence of the current Brain, Wrist, and Anatomy workflows
     - Shared QA/metrics/audit tooling
     - JSON config readability
-    - Every active model-registry role resolves to a real local weight
+    - Every active and experimental-candidate registry role resolves to a real local weight
 
 What it does not check:
     - Network/API connectivity
@@ -82,6 +82,13 @@ REQUIRED_FILES = [
     "wrist/scripts/build_wrist_review_pack.py",
     "wrist/scripts/import_wrist_expert_feedback.py",
     "wrist/run_clinical_metrics.ps1",
+    "anatomy/scripts/anatomy_local_assistant.py",
+    "anatomy/anatomy_local_assistant_config.json",
+    "anatomy/run_anatomy_assistant.ps1",
+    "anatomy/scripts/run_anatomy_qa.py",
+    "anatomy/scripts/build_anatomy_review_pack.py",
+    "anatomy/scripts/import_anatomy_expert_feedback.py",
+    "anatomy/run_clinical_metrics.ps1",
     "dashboard/app_server.py",
     "dashboard/normalize_uploads.py",
     "dashboard/static/index.html",
@@ -94,6 +101,7 @@ REQUIRED_FILES = [
     "shared/medai_extensions/heatmap_tools.py",
     "shared/medai_extensions/performance_tools.py",
     "shared/medai_extensions/workflow_tools.py",
+    "shared/medai_extensions/anatomy_input_guard_tools.py",
     "shared/clinical_metrics.py",
     "shared/model_registry.py",
     "tools/build_clinical_metrics_report.py",
@@ -104,6 +112,7 @@ REQUIRED_FILES = [
 CONFIG_PATHS = [
     "brain/brain_local_assistant_config.json",
     "wrist/wrist_local_assistant_config.json",
+    "anatomy/anatomy_local_assistant_config.json",
     "shared/MODEL_REGISTRY.json",
     "configs/medai_capability_contract.json",
 ]
@@ -229,6 +238,28 @@ def check_model_registry() -> bool:
         else:
             all_ok = False
             print_fail(f"`{role}` -> `{model_name}` missing weight `{weight}`")
+    candidates = registry.get("candidate_models", {})
+    for role, model_name in candidates.items():
+        model = models.get(model_name)
+        if not model:
+            all_ok = False
+            print_fail(f"Candidate role `{role}` references missing model `{model_name}`")
+            continue
+        if model.get("lifecycle") != "experimental_candidate_only":
+            all_ok = False
+            print_fail(f"Candidate model `{model_name}` lacks experimental lifecycle")
+        if role in active:
+            all_ok = False
+            print_fail(f"Candidate role `{role}` must not also be active")
+        raw = model.get("weights", {}).get("pt")
+        weight = Path(raw) if raw else None
+        if weight is not None and not weight.is_absolute():
+            weight = SHARED_ROOT / weight
+        if weight is not None and weight.is_file():
+            print_ok(f"candidate `{role}` -> `{model_name}` -> `{weight}`")
+        else:
+            all_ok = False
+            print_fail(f"candidate `{role}` -> `{model_name}` missing PT weight")
     return all_ok
 
 
@@ -248,6 +279,7 @@ def check_input_dirs() -> None:
     expected_dirs = [
         ROOT / "brain" / "inputs",
         ROOT / "wrist" / "inputs",
+        ROOT / "anatomy" / "inputs",
         ROOT / "datasets",
     ]
     for path in expected_dirs:

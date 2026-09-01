@@ -48,6 +48,16 @@ class ModelRegistry:
             )
         return active[role]
 
+    def candidate_model_name(self, role: str) -> str:
+        """Return a governed experimental candidate without activating it."""
+        candidates = self._data.get("candidate_models", {})
+        if role not in candidates:
+            raise KeyError(
+                f"Role '{role}' not found in MODEL_REGISTRY.json candidate_models.\n"
+                f"Available candidate roles: {list(candidates.keys())}"
+            )
+        return candidates[role]
+
     def info(self, model_name: str) -> dict:
         """Return full metadata dict for a model."""
         models = self._data.get("models", {})
@@ -86,6 +96,32 @@ class ModelRegistry:
                 f"Model '{model_name}' has no '{weight}' weight registered."
             )
         return self._path.parent / rel
+
+    def candidate_model_path(self, role: str, weight: str = "pt") -> Path:
+        """Return a candidate weight while preserving non-active governance."""
+        name = self.candidate_model_name(role)
+        return self.model_path_for(name, weight)
+
+    def candidate_validation_issues(self, weight: str = "pt") -> list[str]:
+        """Validate candidate role references and weights separately from active roles."""
+        issues: list[str] = []
+        models = self._data.get("models", {})
+        for role, name in self._data.get("candidate_models", {}).items():
+            model = models.get(name)
+            if not model:
+                issues.append(f"candidate role {role!r} references unknown model {name!r}")
+                continue
+            if model.get("lifecycle") != "experimental_candidate_only":
+                issues.append(f"candidate model {name!r} lacks experimental_candidate_only lifecycle")
+            raw = model.get("weights", {}).get(weight)
+            if not raw:
+                issues.append(f"candidate model {name!r} has no {weight!r} weight")
+                continue
+            path = Path(raw)
+            resolved = path if path.is_absolute() else self._path.parent / path
+            if not resolved.is_file():
+                issues.append(f"candidate model {name!r} weight is missing: {resolved}")
+        return issues
 
     def validation_issues(self, *, active_only: bool = True, weight: str = "pt") -> list[str]:
         """Return registry integrity issues without changing registry state."""
@@ -139,6 +175,9 @@ class ModelRegistry:
 
     def list_roles(self) -> list[str]:
         return list(self._data.get("active_models", {}).keys())
+
+    def list_candidate_roles(self) -> list[str]:
+        return list(self._data.get("candidate_models", {}).keys())
 
     def print_summary(self) -> None:
         """Print a human-readable table of active models per role."""

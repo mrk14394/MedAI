@@ -22,5 +22,10 @@
 - 2026-09-01: Installed pinned pydicom 3.0.2 pixel-data handlers in the ignored local runtime and added the dependency contract to `requirements.txt`.
 - 2026-09-01: Completed one HTTP DICOM-to-Brain CPU inference with return code 0 and 14 artifacts; verified zero retained DICOM files and no synthetic identifiers in the manifest.
 - 2026-09-01: Browser QC passed at 1440 px and 390 px with no overflow or console errors.
-- 2026-09-01: Built and smoke-tested `release/MedAI.exe` 1.0.0; final SHA-256 `be2e8f2973b53cfdfd639a2d96598584814d24de48cf0aa5ef8ba59380bfa05f`.
-- 2026-09-01: Final repository suite passed 53/53 tests plus governed smoke preflight and capability audit.
+- 2026-09-01: Built and smoke-tested the initial `release/MedAI.exe` 1.0.0; SHA-256 `be2e8f2973b53cfdfd639a2d96598584814d24de48cf0aa5ef8ba59380bfa05f` before the Anatomy follow-up.
+- 2026-09-01: Added a separately governed Anatomy v8 candidate role without adding it to `active_models`; implemented experimental inference, technical/region-unverified guard, QA, expert-review pack, feedback import, and metrics workflow.
+- 2026-09-01: Completed direct CPU Anatomy inference and the QA-to-review-to-feedback-to-metrics chain on a held-out image.
+- 2026-09-01: Completed HTTP DICOM-to-Anatomy inference with 12 artifacts; verified raw staging deletion, zero retained DICOM output, and no synthetic patient identifiers in the normalization manifest.
+- 2026-09-01: Rebuilt and smoke-tested `release/MedAI.exe` 1.1.0; Brain/Wrist are ready, Anatomy is experimental at 9/12 tooling capabilities, final SHA-256 `f742627274a838771c8704c46c26be91a20c224bdbb0b3aa5232a58db16fca94`.
+- 2026-09-01: Final post-Anatomy repository suite passed 60/60 tests plus governed smoke preflight and refreshed capability audit.
+- 2026-09-01: Pre-Anatomy repository suite passed 53/53 tests plus governed smoke preflight and capability audit.
