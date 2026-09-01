@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "last_reviewed": "2026-07-27",
+  "last_reviewed": "2026-09-01",
   "policy": {
     "rule": "No dataset enters training until source, version, license or DUA, citation, patient split strategy, and intended label semantics are recorded.",
     "statuses": ["approved_for_intake", "terms_review_required", "manual_credential_required", "rejected"]
@@ -49,6 +49,54 @@
         "abnormality is broader than fracture",
         "study-level labels do not localize findings",
         "do not merge into a fracture detector as if negative/positive semantics matched"
+      ]
+    },
+    {
+      "id": "grazpedwri-dx",
+      "body_regions": ["wrist"],
+      "modalities": ["radiograph", "16-bit PNG"],
+      "tasks": ["object_detection", "image classification", "anatomy input guard"],
+      "label_semantics": "pediatric wrist findings with boxes, lines, polygons, and image tags; includes fracture annotations",
+      "source_url": "https://figshare.com/articles/dataset/GRAZPEDWRI-DX/14825193",
+      "persistent_id": "https://doi.org/10.6084/m9.figshare.14825193",
+      "version": "1",
+      "published_size": "15.2 GB across ZIP archives",
+      "published_image_count": 20327,
+      "published_study_count": 10643,
+      "published_patient_count": 6091,
+      "license": "CC BY 4.0",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/",
+      "access": "public; no registration required",
+      "citation": "Nagy E, Janisch M, Hrzic F, et al. A pediatric wrist trauma X-ray dataset (GRAZPEDWRI-DX) for machine learning. Scientific Data. 2022;9:222. doi:10.1038/s41597-022-01328-z.",
+      "status": "approved_for_intake",
+      "known_limits": [
+        "pediatric wrist only; not a general anatomy model",
+        "16-bit PNG values require a documented conversion policy",
+        "diagnosis_uncertain cases and moderate box agreement require sensitivity analysis",
+        "split by patient rather than reproducing the publication's random image split"
+      ]
+    },
+    {
+      "id": "chexpert-v1.0-small",
+      "body_regions": ["chest"],
+      "modalities": ["radiograph", "downsampled raster"],
+      "tasks": ["multi-label classification"],
+      "label_semantics": "14 report-derived observations with positive, negative, uncertain, or unmentioned values",
+      "source_url": "https://aimi.stanford.edu/datasets/chexpert-chest-x-rays",
+      "persistent_id": "https://doi.org/10.71718/y7pj-4v93",
+      "version": "1.0-small",
+      "published_image_count": 224316,
+      "published_patient_count": 65240,
+      "license": "Stanford AIMI research-use terms; commercial use requires a separate license",
+      "license_url": "https://aimi.stanford.edu/data",
+      "access": "individual Stanford AIMI/Redivis access under applicable terms",
+      "citation": "Irvin J, Rajpurkar P, Ko M, et al. CheXpert: A Large Chest Radiograph Dataset with Uncertainty Labels and Expert Comparison. AAAI. 2019. arXiv:1901.07031.",
+      "status": "terms_review_required",
+      "known_limits": [
+        "chest-specific and must not be merged into musculoskeletal Anatomy labels",
+        "labels were extracted from reports and contain uncertainty and omission noise",
+        "the benchmark test set and patient-level split must remain isolated",
+        "a third-party mirror's license label does not supersede Stanford source terms"
       ]
     },
     {

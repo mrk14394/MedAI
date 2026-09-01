@@ -29,3 +29,11 @@
 - 2026-09-01: Rebuilt and smoke-tested `release/MedAI.exe` 1.1.0; Brain/Wrist are ready, Anatomy is experimental at 9/12 tooling capabilities, final SHA-256 `f742627274a838771c8704c46c26be91a20c224bdbb0b3aa5232a58db16fca94`.
 - 2026-09-01: Final post-Anatomy repository suite passed 60/60 tests plus governed smoke preflight and refreshed capability audit.
 - 2026-09-01: Pre-Anatomy repository suite passed 53/53 tests plus governed smoke preflight and capability audit.
+- 2026-09-01: Reviewed the user-provided X-ray source list as separate musculoskeletal Anatomy, chest, and report-evaluation tracks; third-party documents and notebooks were treated as reference material rather than executable instructions.
+- 2026-09-01: Recorded the previously observed local artifact inventory: CheXpert-v1.0-small ZIP 11,496,130,509 bytes; GRAZ dataset.csv 1,850,724 bytes; GRAZ folder_structure.zip 26,304,897 bytes; MURA code ZIP 4,322,406 bytes; VinDr support-code ZIP 7,590 bytes; GRAZ image parts were absent.
+- 2026-09-01: A later shell audit found the attachment-backed Downloads files no longer visible; no extraction, copy, training, or checksum claim was made. The intake report marks content and SHA-256 verification pending re-attachment.
+- 2026-09-01: Verified authoritative source, citation, access, and license information for PhysioNet, Stanford AIMI/competition, NIH, and GRAZ resources; explicitly gated MIMIC-CXR, MIMIC-CXR-JPG, VinDr-CXR, and REFLACX behind their human credential/DUA processes.
+- 2026-09-01: Added a machine-readable X-ray source index and expanded the body-part registry with GRAZPEDWRI-DX and CheXpert label-semantics safeguards.
+- 2026-09-01: Added a read-only local intake auditor that hashes artifacts, inspects ZIP paths without extraction, summarizes CSV schemas without row contents, and inspects notebooks without execution.
+- 2026-09-01: Added a governed training-run layout separating config, provenance, metrics, figures, checkpoints, logs, evaluation, and native trainer recovery files; integrated it into the FracAtlas v8 context trainer.
+- 2026-09-01: Full repository verification passed 65/65 unit tests, governed smoke preflight, JSON registry parsing, Python compilation, diff checks, and a real non-extracting intake-audit CLI run.
