@@ -1,12 +1,22 @@
 # Wrist Progress Roadmap
 
-Updated: 2026-07-22
+Updated: 2026-09-02
+
+## Year-3 pilot role
+
+Wrist fracture is the provisional v1 critical path for the controlled
+shadow-mode pilot. See
+[`../docs/design/YEAR3_CONTROLLED_PILOT_ROADMAP.md`](../docs/design/YEAR3_CONTROLLED_PILOT_ROADMAP.md).
+The candidate is not selected until Anatomy v9 completes source-stratified
+locked testing and an accountable cross-path review records the decision.
 
 ## Main path
 
 1. Use the group-isolated dataset: `datasets/wrist_merged_v6_group_clean/data.yaml`.
-2. Train from generic weights with `wrist/scripts/train_wrist_v6_group_clean.py`.
-3. Evaluate with `wrist/scripts/evaluate_wrist_model.py`; never select a model from mAP50 alone.
+2. Preserve completed v6 training and evaluation as a rejected clean baseline;
+   do not tune against its frozen test split.
+3. Complete Anatomy v9 and evaluate each frozen source cohort exactly once;
+   never select a model from mAP50 alone.
 4. Keep `wrist_merged_v4` active until a candidate passes the full promotion gates.
 5. Run local inference with `wrist/run_wrist_assistant_upgraded.ps1`.
 6. Run engineering QA with `wrist/run_wrist_qa.ps1`.
@@ -25,8 +35,9 @@ Updated: 2026-07-22
 | Engineering QA and shortlist | Complete |
 | Expert review/feedback loop | Complete |
 | Exact-hash v5 | Rejected: 689 source/patient groups crossed splits |
-| Group-isolated v6 training | Pending/active |
-| Held-out v6 acceptance | Pending training completion |
+| Group-isolated v6 training | Complete: 100 epochs |
+| Held-out v6 acceptance | Rejected: mAP50-95 and operating sensitivity regressed versus the contaminated ceiling reference |
+| Anatomy v9 multi-source candidate | Training/locked evaluation in progress; not active |
 | Prospective clinical validation | Not performed |
 
 ## Deliberate non-goals

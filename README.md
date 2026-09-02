@@ -106,3 +106,7 @@ train or promote models.
 Design authority and release gates are indexed in `docs/design/README.md`.
 Dataset licenses, citations, and access restrictions are in
 `datasets/registry/body_part_datasets.json`.
+
+The current end-of-Year-3 execution target, parallel agent work paths, and
+controlled shadow-pilot gates are defined in
+`docs/design/YEAR3_CONTROLLED_PILOT_ROADMAP.md`.
