@@ -1,0 +1,125 @@
+{
+  "schema_version": 1,
+  "updated_at": "2026-09-02",
+  "policy": {
+    "claim_status": "directional_only_no_sota_claim",
+    "reason": "Published studies use different label scopes, preprocessing, and train/validation/test partitions. A numerical delta is descriptive and is not evidence of superiority.",
+    "required_for_fair_claim": [
+      "identical patient-level split",
+      "identical label scope",
+      "identical metric implementation and IoU settings",
+      "independent locked test evaluation",
+      "confidence intervals or repeated seeds"
+    ]
+  },
+  "cohorts": {
+    "grazpedwri-dx": [
+      {
+        "name": "GRAZPEDWRI-DX YOLOv5m dataset baseline",
+        "year": 2022,
+        "model": "YOLOv5m",
+        "metric_scope": "fracture class",
+        "precision": 0.917,
+        "recall": 0.887,
+        "mAP50": 0.933,
+        "mAP50_95": null,
+        "protocol": "Random image split with a 1,000-image test subset; not patient-isolated.",
+        "protocol_match": false,
+        "source": "https://doi.org/10.1038/s41597-022-01328-z"
+      },
+      {
+        "name": "YOLOv10-L fracture-only result",
+        "year": 2024,
+        "model": "YOLOv10-L",
+        "metric_scope": "fracture class",
+        "precision": null,
+        "recall": 0.891,
+        "mAP50": 0.949,
+        "mAP50_95": 0.588,
+        "protocol": "Random 75/20/5 image split; 1,016-image test set; nine labels trained and fracture class reported separately.",
+        "protocol_match": false,
+        "source": "https://arxiv.org/abs/2407.15689"
+      },
+      {
+        "name": "FracDet-v11",
+        "year": 2026,
+        "model": "specialized YOLO11s",
+        "metric_scope": "fracture-prioritized detection in a multi-class environment",
+        "precision": 0.739,
+        "recall": 0.631,
+        "mAP50": 0.648,
+        "mAP50_95": 0.427,
+        "protocol": "Patient-level 70/20/10 split, but not the same deterministic patient assignment as MedAI.",
+        "protocol_match": false,
+        "source": "https://doi.org/10.1038/s41598-026-35827-5"
+      },
+      {
+        "name": "ResYOLO11x reported result",
+        "year": 2026,
+        "model": "ResYOLO11x",
+        "metric_scope": "reported aggregate",
+        "precision": 0.963,
+        "recall": 0.958,
+        "mAP50": 0.986,
+        "mAP50_95": 0.598,
+        "protocol": "Three-fold cross-validation; paper describes augmentation before fold splitting, creating a material leakage-risk difference from the locked patient split.",
+        "protocol_match": false,
+        "source": "https://doi.org/10.1038/s41598-026-41782-y"
+      }
+    ],
+    "fracatlas-v7": [
+      {
+        "name": "FracAtlas dataset localization baseline",
+        "year": 2023,
+        "model": "YOLOv8s",
+        "metric_scope": "fracture class",
+        "precision": 0.807,
+        "recall": 0.473,
+        "mAP50": 0.562,
+        "mAP50_95": null,
+        "protocol": "Original FracAtlas validation split; not the MedAI frozen test cohort.",
+        "protocol_match": false,
+        "source": "https://doi.org/10.1038/s41597-023-02432-4"
+      },
+      {
+        "name": "WCAY-s",
+        "year": 2024,
+        "model": "WCAY-s",
+        "metric_scope": "fracture class",
+        "precision": null,
+        "recall": null,
+        "mAP50": 0.567,
+        "mAP50_95": 0.230,
+        "protocol": "Study-specific FracAtlas split at 640 px; exact split differs from the MedAI frozen test cohort.",
+        "protocol_match": false,
+        "source": "https://doi.org/10.1038/s41598-024-77878-6"
+      },
+      {
+        "name": "FracDet-v11 FracAtlas experiment",
+        "year": 2026,
+        "model": "specialized YOLO11s",
+        "metric_scope": "fracture class",
+        "precision": 0.605,
+        "recall": 0.482,
+        "mAP50": 0.479,
+        "mAP50_95": 0.209,
+        "protocol": "Study-specific FracAtlas test set; exact membership differs from the MedAI frozen test cohort.",
+        "protocol_match": false,
+        "source": "https://doi.org/10.1038/s41598-026-35827-5"
+      },
+      {
+        "name": "ResYOLO11x reported FracAtlas result",
+        "year": 2026,
+        "model": "ResYOLO11x",
+        "metric_scope": "fracture class",
+        "precision": 0.971,
+        "recall": 0.946,
+        "mAP50": 0.966,
+        "mAP50_95": 0.794,
+        "protocol": "Augmented to 9,457 images before three-fold splitting; not directly comparable and carries derivative-leakage risk.",
+        "protocol_match": false,
+        "source": "https://doi.org/10.1038/s41598-026-41782-y"
+      }
+    ]
+  }
+}

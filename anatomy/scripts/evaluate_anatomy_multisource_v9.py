@@ -12,6 +12,7 @@ from pathlib import Path
 
 
 ROOT = Path(__file__).resolve().parents[2]
+BENCHMARK_CATALOGUE = ROOT / "anatomy/benchmarks/anatomy_sota_reference.json"
 THRESHOLDS = (0.01, 0.02, 0.03, 0.05, 0.07, 0.10, 0.15, 0.20, 0.25, 0.30, 0.40, 0.50)
 IMAGE_SUFFIXES = {".bmp", ".jpeg", ".jpg", ".png", ".tif", ".tiff", ".webp"}
 
@@ -179,6 +180,78 @@ def choose_operating_point(rows: list[dict[str, float | int]]) -> tuple[dict[str
     ), "max balanced accuracy; specificity >= 0.90 unavailable"
 
 
+def benchmark_comparison(
+    cohort: str,
+    detection: dict[str, float],
+    catalogue: dict[str, object],
+) -> dict[str, object]:
+    references: list[dict[str, object]] = []
+    for source in catalogue["cohorts"].get(cohort, []):
+        row = dict(source)
+        deltas: dict[str, float] = {}
+        for metric in ("precision", "recall", "mAP50", "mAP50_95"):
+            reference_value = row.get(metric)
+            if reference_value is not None:
+                deltas[metric] = detection[metric] - float(reference_value)
+        row["candidate_minus_reference"] = deltas
+        references.append(row)
+    return {
+        "status": catalogue["policy"]["claim_status"],
+        "reason": catalogue["policy"]["reason"],
+        "candidate_metrics": detection,
+        "references": references,
+    }
+
+
+def render_sota_markdown(comparisons: dict[str, dict[str, object]]) -> str:
+    lines = [
+        "# Anatomy v9 literature benchmark comparison",
+        "",
+        "Status: **directional only — no state-of-the-art claim**.",
+        "",
+        "The candidate uses a deterministic patient-held-out GRAZ split and a separate frozen FracAtlas test cohort. "
+        "Published numbers below use different splits and sometimes different label scopes, so deltas are descriptive only.",
+        "",
+    ]
+    for cohort, comparison in comparisons.items():
+        candidate = comparison["candidate_metrics"]
+        lines.extend(
+            [
+                f"## {cohort}",
+                "",
+                (
+                    f"Candidate locked test: precision {candidate['precision']:.4f}, recall {candidate['recall']:.4f}, "
+                    f"mAP50 {candidate['mAP50']:.4f}, mAP50-95 {candidate['mAP50_95']:.4f}."
+                ),
+                "",
+                "| Reference | Scope | mAP50 | Delta | mAP50-95 | Delta | Protocol match |",
+                "|---|---|---:|---:|---:|---:|---|",
+            ]
+        )
+        for reference in comparison["references"]:
+            deltas = reference["candidate_minus_reference"]
+            map50 = reference.get("mAP50")
+            map5095 = reference.get("mAP50_95")
+            map5095_text = f"{map5095:.4f}" if map5095 is not None else "n/a"
+            map5095_delta_text = (
+                f"{deltas['mAP50_95']:+.4f}" if map5095 is not None else "n/a"
+            )
+            source = reference["source"]
+            name = reference["name"]
+            lines.append(
+                "| "
+                f"[{name}]({source}) | {reference['metric_scope']} | "
+                f"{map50:.4f} | {deltas['mAP50']:+.4f} | "
+                f"{map5095_text} | {map5095_delta_text} | "
+                f"{'yes' if reference['protocol_match'] else 'no'} |"
+            )
+        lines.extend(["", "Protocol notes:", ""])
+        for reference in comparison["references"]:
+            lines.append(f"- **{reference['name']}:** {reference['protocol']}")
+        lines.append("")
+    return "\n".join(lines) + "\n"
+
+
 def cohort_configuration(dataset_audit: dict[str, object]) -> dict[str, dict[str, object]]:
     fracatlas = Path(dataset_audit["sources"]["fracatlas-v7"]["path"])
     graz = Path(dataset_audit["sources"]["grazpedwri-dx"]["path"])
@@ -341,6 +414,9 @@ def main() -> None:
         raise FileExistsError(f"locked evaluation directory is not empty: {evaluation_root}")
 
     audit = json.loads(audit_path.read_text(encoding="utf-8"))
+    if not BENCHMARK_CATALOGUE.is_file():
+        raise FileNotFoundError(BENCHMARK_CATALOGUE)
+    benchmark_catalogue = json.loads(BENCHMARK_CATALOGUE.read_text(encoding="utf-8"))
     model = YOLO(str(weights))
     reports: dict[str, dict[str, object]] = {}
     for name, config in cohort_configuration(audit).items():
@@ -355,6 +431,28 @@ def main() -> None:
             json.dumps(reports[name], indent=2, ensure_ascii=False) + "\n",
             encoding="utf-8",
         )
+    comparisons = {
+        name: benchmark_comparison(
+            name,
+            report["standard_detection_metrics"],
+            benchmark_catalogue,
+        )
+        for name, report in reports.items()
+    }
+    for name, comparison in comparisons.items():
+        reports[name]["literature_benchmarking"] = comparison
+        (evaluation_root / name / "evaluation_summary.json").write_text(
+            json.dumps(reports[name], indent=2, ensure_ascii=False) + "\n",
+            encoding="utf-8",
+        )
+    (evaluation_root / "state_of_the_art_comparison.json").write_text(
+        json.dumps(comparisons, indent=2, ensure_ascii=False) + "\n",
+        encoding="utf-8",
+    )
+    (evaluation_root / "STATE_OF_THE_ART_COMPARISON.md").write_text(
+        render_sota_markdown(comparisons),
+        encoding="utf-8",
+    )
     summary = {
         "schema_version": 1,
         "evaluated_at": datetime.now(timezone.utc).isoformat(),
@@ -362,6 +460,12 @@ def main() -> None:
         "weights_sha256": file_sha256(weights),
         "device": torch.cuda.get_device_name(0) if args.device != "cpu" and torch.cuda.is_available() else "cpu",
         "cohorts": reports,
+        "literature_benchmarking": {
+            "status": benchmark_catalogue["policy"]["claim_status"],
+            "catalogue": str(BENCHMARK_CATALOGUE),
+            "report": str(evaluation_root / "STATE_OF_THE_ART_COMPARISON.md"),
+            "required_for_fair_claim": benchmark_catalogue["policy"]["required_for_fair_claim"],
+        },
         "candidate_decision": (
             "eligible_for_clinician_review_not_auto_promotion"
             if all(report["all_gates_passed"] for report in reports.values())

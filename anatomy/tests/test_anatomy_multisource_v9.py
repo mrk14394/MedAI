@@ -16,6 +16,7 @@ from build_anatomy_multisource_v9 import (  # noqa: E402
     validate_graz_patient_isolation,
     validate_label,
 )
+from evaluate_anatomy_multisource_v9 import benchmark_comparison, render_sota_markdown  # noqa: E402
 
 
 class AnatomyMultisourceV9Tests(unittest.TestCase):
@@ -68,6 +69,38 @@ class AnatomyMultisourceV9Tests(unittest.TestCase):
             self.assertEqual(len(manifest), 2)
             self.assertEqual(len(list((output / "train/images").iterdir())), 1)
             self.assertFalse((output / "test").exists())
+
+    def test_sota_comparison_is_directional_and_computes_delta(self) -> None:
+        detection = {"precision": 0.8, "recall": 0.7, "mAP50": 0.9, "mAP50_95": 0.5}
+        catalogue = {
+            "policy": {
+                "claim_status": "directional_only_no_sota_claim",
+                "reason": "different protocol",
+            },
+            "cohorts": {
+                "example": [
+                    {
+                        "name": "Paper",
+                        "metric_scope": "fracture",
+                        "precision": None,
+                        "recall": 0.6,
+                        "mAP50": 0.8,
+                        "mAP50_95": 0.4,
+                        "protocol": "different split",
+                        "protocol_match": False,
+                        "source": "https://example.test/paper",
+                    }
+                ]
+            },
+        }
+        comparison = benchmark_comparison("example", detection, catalogue)
+        self.assertEqual(comparison["status"], "directional_only_no_sota_claim")
+        delta = comparison["references"][0]["candidate_minus_reference"]
+        self.assertAlmostEqual(delta["mAP50"], 0.1)
+        self.assertAlmostEqual(delta["mAP50_95"], 0.1)
+        markdown = render_sota_markdown({"example": comparison})
+        self.assertIn("no state-of-the-art claim", markdown)
+        self.assertIn("+0.1000", markdown)
 
 
 if __name__ == "__main__":
