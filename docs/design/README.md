@@ -15,6 +15,11 @@ defines the current 4-6 month shadow-pilot target, critical path, parallel agent
 ownership, release gates, and external dependencies. It cannot waive the
 doctrine, evidence requirements, or institutional approvals above it.
 
+The formal Thai-English Gate 1 request, protocol synopsis, data/privacy
+specification, approval checklist, and fill-in form are maintained in
+[`../clinical/gate1/`](../clinical/gate1/README.md). This is a controlled draft
+for institutional review and is not itself evidence of approval.
+
 The original Design Bible remains immutable as a review baseline. This addendum
 closes operational gaps without silently rewriting already-reviewed intent.
 
