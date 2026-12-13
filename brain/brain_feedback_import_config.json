@@ -1,0 +1,7 @@
+{
+  "_note": "Stage 3.4 — Expert Feedback Import config. Edit input_csv to point at the filled template returned by the reviewer.",
+  "input_csv": "D:\\MedAI_Workspace\\MedAI\\brain\\validation\\clinical_review_pack\\clinical_review_template.csv",
+  "output_root": "D:\\MedAI_Workspace\\MedAI\\brain\\validation\\feedback_import",
+  "session_name": "",
+  "require_expert_notes": false
+}

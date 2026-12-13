@@ -45,7 +45,7 @@ class AnatomyWorkflowTests(unittest.TestCase):
     def test_candidate_is_resolvable_but_never_active(self) -> None:
         self.assertEqual(
             registry.candidate_model_name("anatomy_detection_experimental"),
-            "anatomy_fracatlas_v8_context",
+            "anatomy_multisource_v10_natural",
         )
         self.assertTrue(registry.candidate_model_path("anatomy_detection_experimental").is_file())
         self.assertNotIn("anatomy_detection_experimental", registry.list_roles())
@@ -133,7 +133,10 @@ class AnatomyWorkflowTests(unittest.TestCase):
 
     def test_operating_point_is_frozen_at_evaluated_threshold(self) -> None:
         config = json.loads((ROOT / "anatomy/anatomy_local_assistant_config.json").read_text())
-        self.assertEqual(config["confidence_threshold"], 0.05)
+        self.assertEqual(config["confidence_threshold"], 0.07)
+        self.assertEqual(config["imgsz"], 768)
+        self.assertEqual(config["max_detections"], 300)
+        self.assertFalse(config["clinical_approval"])
         self.assertEqual(config["promotion_status"], "DO_NOT_PROMOTE")
 
 

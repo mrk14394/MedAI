@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import csv
 import io
+import struct
 import sys
 import tempfile
 import unittest
@@ -47,7 +48,72 @@ def write_synthetic_mura(
             archive.writestr("../escape.txt", b"unsafe")
 
 
+def appledouble_payload(*, entry_id: int = 9, offset: int = 38) -> bytes:
+    return (
+        struct.pack(">II16sH", 0x00051607, 0x00020000, b"Mac OS X        ", 1)
+        + struct.pack(">III", entry_id, offset, 4)
+        + b"meta"
+    )
+
+
 class MuraV11ZipTests(unittest.TestCase):
+    def test_verified_metadata_is_excluded_without_changing_zip(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary:
+            archive = Path(temporary) / "MURA.zip"
+            write_synthetic_mura(archive)
+            sidecar = "MURA-v1.1/train/XR_WRIST/patient00001/study1_positive/._image1.png"
+            with zipfile.ZipFile(archive, "a") as handle:
+                handle.writestr(sidecar, appledouble_payload())
+            before = archive.read_bytes()
+            report, records = audit_archive(archive, expected_sha256="", compute_sha256=False)
+            self.assertEqual(len(records), 2)
+            self.assertEqual(report["png_entries"], 2)
+            self.assertEqual(report["png_name_entries_including_metadata"], 3)
+            self.assertEqual(report["ignored_appledouble_sidecars"], [sidecar])
+            self.assertEqual(archive.read_bytes(), before)
+
+    def test_unverified_dot_underscore_files_remain_errors(self) -> None:
+        payloads = {
+            "real_png": b"\x89PNG\r\n\x1a\n" + b"image bytes",
+            "truncated": appledouble_payload()[:20],
+            "bad_offset": appledouble_payload(offset=9999),
+            "overlapping_header": appledouble_payload(offset=26),
+            "data_fork": appledouble_payload(entry_id=1),
+            "oversized": appledouble_payload() + bytes(1024 * 1024),
+        }
+        for name, payload in payloads.items():
+            with self.subTest(name=name), tempfile.TemporaryDirectory() as temporary:
+                archive = Path(temporary) / "MURA.zip"
+                write_synthetic_mura(archive)
+                with zipfile.ZipFile(archive, "a") as handle:
+                    handle.writestr(
+                        "MURA-v1.1/train/XR_WRIST/patient00001/study1_positive/._image1.png",
+                        payload,
+                    )
+                with self.assertRaisesRegex(ValueError, "PNG files absent"):
+                    audit_archive(archive, expected_sha256="", compute_sha256=False)
+
+    def test_orphan_metadata_is_not_silently_ignored(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary:
+            archive = Path(temporary) / "MURA.zip"
+            write_synthetic_mura(archive)
+            with zipfile.ZipFile(archive, "a") as handle:
+                handle.writestr(
+                    "MURA-v1.1/train/XR_WRIST/patient00001/study1_positive/._missing.png",
+                    appledouble_payload(),
+                )
+            with self.assertRaisesRegex(ValueError, "PNG files absent"):
+                audit_archive(archive, expected_sha256="", compute_sha256=False)
+
+    def test_extra_ordinary_png_is_not_silently_ignored(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary:
+            archive = Path(temporary) / "MURA.zip"
+            write_synthetic_mura(archive)
+            with zipfile.ZipFile(archive, "a") as handle:
+                handle.writestr("unlisted.png", b"png")
+            with self.assertRaisesRegex(ValueError, "PNG files absent"):
+                audit_archive(archive, expected_sha256="", compute_sha256=False)
+
     def test_valid_archive_builds_patient_isolated_index(self) -> None:
         with tempfile.TemporaryDirectory() as temporary:
             archive = Path(temporary) / "MURA.zip"

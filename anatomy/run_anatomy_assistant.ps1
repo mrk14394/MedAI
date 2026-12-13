@@ -3,8 +3,8 @@ param(
     [string]$Input = "",
     [string]$Output = "",
     [string]$Device = "cpu",
-    [double]$Conf = 0.05,
-    [int]$ImgSz = 640,
+    [Nullable[double]]$Conf = $null,
+    [Nullable[int]]$ImgSz = $null,
     [string]$Model = ""
 )
 
@@ -27,10 +27,10 @@ $Arguments = @(
     "--output", $Output,
     "--patient", $CaseRef,
     "--device", $Device,
-    "--conf", $Conf,
-    "--imgsz", $ImgSz,
     "--config", (Join-Path $AnatomyRoot "anatomy_local_assistant_config.json")
 )
+if ($PSBoundParameters.ContainsKey('Conf')) { $Arguments += @("--conf", $Conf) }
+if ($PSBoundParameters.ContainsKey('ImgSz')) { $Arguments += @("--imgsz", $ImgSz) }
 if ($Model) { $Arguments += @("--model", $Model) }
 Write-Host "Anatomy candidate inference — EXPERIMENTAL / HUMAN REVIEW REQUIRED" -ForegroundColor Yellow
 & $Python @Arguments

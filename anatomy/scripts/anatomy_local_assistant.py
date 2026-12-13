@@ -1,4 +1,4 @@
-"""Governed local inference for the rejected FracAtlas v8 Anatomy candidate.
+"""Governed local inference for the selected experimental Anatomy model.
 
 The workflow exists for engineering and expert review only. It intentionally
 keeps the model in the candidate registry and never promotes it to an active
@@ -37,14 +37,19 @@ from medai_extensions.anatomy_input_guard_tools import (  # noqa: E402
     analyze_anatomy_input,
 )
 from model_registry import registry  # noqa: E402
+from anatomy_model_selection import inference_settings  # noqa: E402
+from anatomy_gradcam import (  # noqa: E402
+    IMPLEMENTATION_VERSION, LIMITATIONS, REFERENCES,
+    build_detection_gradcam, heatmap_settings, render_explanation,
+)
 
 
 CANDIDATE_ROLE = "anatomy_detection_experimental"
 IMAGE_EXTENSIONS = {".jpg", ".jpeg", ".png", ".bmp", ".webp"}
 DISCLAIMER = (
-    "Experimental AI candidate only. Low localization recall was observed on held-out "
-    "FracAtlas data. A qualified clinician must review the original image; no finding "
-    "must never be treated as fracture exclusion."
+    "Experimental AI model; validation gates are not all met and independent clinical "
+    "validation is absent. A qualified clinician must review the original image. "
+    "The absence of model findings does not exclude fracture; confidence is uncalibrated."
 )
 
 
@@ -89,6 +94,7 @@ def create_session(output: Path, case_ref: str) -> dict[str, Path]:
         "originals": root / "originals",
         "annotated": root / "annotated",
         "heatmaps": root / "heatmaps",
+        "explanations": root / "explanations",
         "panels": root / "review_panels",
         "summaries": root / "summaries",
         "logs": root / "run_logs",
@@ -125,32 +131,16 @@ def predictions_from_result(result: Any) -> list[dict[str, Any]]:
 
 def draw_annotated(image: np.ndarray, predictions: list[dict[str, Any]], guard_status: str) -> np.ndarray:
     output = image.copy()
-    for prediction in predictions:
+    for finding_index, prediction in enumerate(predictions, 1):
         x1, y1, x2, y2 = (int(round(prediction[key])) for key in ("x1", "y1", "x2", "y2"))
         cv2.rectangle(output, (x1, y1), (x2, y2), (0, 165, 255), 2)
-        label = f"EXPERIMENTAL fracture {prediction['confidence'] * 100:.1f}%"
+        label = f"#{finding_index} fracture {prediction['confidence'] * 100:.1f}% (uncalibrated)"
         cv2.putText(output, label, (max(0, x1), max(22, y1 - 7)), cv2.FONT_HERSHEY_SIMPLEX, 0.52, (0, 165, 255), 2, cv2.LINE_AA)
     banner = "EXPERIMENTAL / HUMAN REVIEW REQUIRED"
     cv2.rectangle(output, (0, 0), (output.shape[1], 34), (32, 24, 8), -1)
     cv2.putText(output, banner, (10, 23), cv2.FONT_HERSHEY_SIMPLEX, 0.55, (0, 210, 255), 2, cv2.LINE_AA)
     cv2.putText(output, f"Input guard: {guard_status}", (10, output.shape[0] - 12), cv2.FONT_HERSHEY_SIMPLEX, 0.45, (255, 255, 255), 1, cv2.LINE_AA)
     return output
-
-
-def build_box_heatmap(image: np.ndarray, predictions: list[dict[str, Any]]) -> np.ndarray:
-    heat = np.zeros(image.shape[:2], dtype=np.float32)
-    for prediction in predictions:
-        x1, y1, x2, y2 = (int(round(prediction[key])) for key in ("x1", "y1", "x2", "y2"))
-        x1, x2 = sorted((max(0, x1), min(image.shape[1], x2)))
-        y1, y2 = sorted((max(0, y1), min(image.shape[0], y2)))
-        if x2 > x1 and y2 > y1:
-            heat[y1:y2, x1:x2] = np.maximum(heat[y1:y2, x1:x2], prediction["confidence"])
-    sigma = max(5.0, min(image.shape[:2]) / 24.0)
-    heat = cv2.GaussianBlur(heat, (0, 0), sigmaX=sigma, sigmaY=sigma)
-    if float(heat.max()) > 0:
-        heat /= float(heat.max())
-    colored = cv2.applyColorMap(np.uint8(heat * 255), cv2.COLORMAP_TURBO)
-    return cv2.addWeighted(image, 0.62, colored, 0.38, 0)
 
 
 def fit_tile(image: np.ndarray, width: int, height: int) -> np.ndarray:
@@ -169,6 +159,8 @@ def build_review_panel(
     heatmap: np.ndarray,
     predictions: list[dict[str, Any]],
     guard_status: str,
+    display_name: str = "Anatomy experimental",
+    explanation_status: str = "NOT_GENERATED",
 ) -> np.ndarray:
     tile_width, tile_height = 520, 520
     left = fit_tile(original, tile_width, tile_height)
@@ -178,11 +170,11 @@ def build_review_panel(
     footer = np.full((155, panel.shape[1], 3), 24, dtype=np.uint8)
     maximum = max((item["confidence"] for item in predictions), default=0.0) * 100
     lines = [
-        "ANATOMY FRACTURE CANDIDATE - EXPERIMENTAL ONLY",
+        f"{display_name.upper()} - EXPERIMENTAL ONLY",
         f"Findings: {len(predictions)} | maximum uncalibrated confidence: {maximum:.2f}%",
         f"Technical guard: {guard_status} | body region: UNVERIFIED",
-        "Known held-out limitation: sensitivity 0.7143 at threshold 0.05; no finding does not exclude fracture.",
-        "Original | annotated candidate boxes | box-derived review heatmap",
+        "Validation gates not all met; no finding does not exclude fracture. Qualified clinician review required.",
+        f"Original | numbered candidate boxes | Grad-CAM: {explanation_status} (top finding only; NOT diagnostic)",
     ]
     for index, line in enumerate(lines):
         color = (0, 210, 255) if index == 0 else (225, 225, 225)
@@ -199,6 +191,7 @@ def write_csv(path: Path, rows: list[dict[str, Any]], fieldnames: list[str]) -> 
 
 def run(args: argparse.Namespace) -> int:
     config = load_config(args.config.resolve())
+    explanation_settings = heatmap_settings(config)
     model_name = registry.candidate_model_name(CANDIDATE_ROLE)
     registered_weight = registry.candidate_model_path(CANDIDATE_ROLE).resolve()
     weight = args.model.resolve() if args.model else registered_weight
@@ -212,22 +205,31 @@ def run(args: argparse.Namespace) -> int:
     session = create_session(args.output.resolve(), case_ref)
     guard = AnatomyInputGuardConfig(**config.get("input_guard", {}))
     model_hash = sha256_file(weight)
+    settings = inference_settings(
+        config, model_name, registry.info(model_name), model_hash,
+        registered_default=weight == registered_weight, conf=args.conf, iou=args.iou, imgsz=args.imgsz,
+    )
     manifest = {
         "schema_version": 1,
         "created_at": utc_now(),
         "lifecycle": "experimental_candidate_only",
         "candidate_role": CANDIDATE_ROLE,
-        "candidate_model": model_name if weight == registered_weight else "CLI_OVERRIDE",
+        **settings,
         "model_path": str(weight),
         "model_sha256": model_hash,
-        "confidence_threshold": float(args.conf if args.conf is not None else config["confidence_threshold"]),
-        "iou_threshold": float(args.iou if args.iou is not None else config["iou_threshold"]),
-        "imgsz": int(args.imgsz if args.imgsz is not None else config["imgsz"]),
+        "config_sha256": sha256_file(args.config.resolve()),
         "device": args.device,
         "source_image_count": len(images),
-        "recommended_operating_point_source": "fracatlas_v8_context_yolo11s_test",
+        "input_scope": "Rendered 8-bit raster; DICOM/TIFF normalization is upstream. Validation performance is not a clinical guarantee.",
         "promotion_status": "DO_NOT_PROMOTE",
         "disclaimer": DISCLAIMER,
+        "explainability": {
+            **explanation_settings,
+            "implementation": IMPLEMENTATION_VERSION,
+            "implementation_sha256": sha256_file(Path(__file__).with_name("anatomy_gradcam.py")),
+            "stability_status": "NOT_EVALUATED", "clinical_validation": "NOT_VALIDATED",
+            "limitations": LIMITATIONS, "references": REFERENCES,
+        },
     }
     (session["root"] / "run_manifest.json").write_text(json.dumps(manifest, indent=2), encoding="utf-8")
     log_path = session["logs"] / "anatomy_assistant.log"
@@ -238,7 +240,7 @@ def run(args: argparse.Namespace) -> int:
         with log_path.open("a", encoding="utf-8") as handle:
             handle.write(line + "\n")
 
-    log(f"Loading experimental candidate {model_name}: {weight}")
+    log(f"Loading {settings['display_name']} [{settings['candidate_model']}]: {weight}")
     model = YOLO(str(weight))
     summary_rows: list[dict[str, Any]] = []
     finding_rows: list[dict[str, Any]] = []
@@ -258,7 +260,9 @@ def run(args: argparse.Namespace) -> int:
                 iou=manifest["iou_threshold"],
                 imgsz=manifest["imgsz"],
                 device=args.device,
-                max_det=int(config["max_detections"]),
+                max_det=manifest["max_detections"],
+                rect=False,
+                batch=1,
                 verbose=False,
             )[0]
             predictions = predictions_from_result(result)
@@ -269,11 +273,28 @@ def run(args: argparse.Namespace) -> int:
             continue
 
         annotated = draw_annotated(image, predictions, guard_result.status)
-        heatmap = build_box_heatmap(image, predictions)
-        panel = build_review_panel(image, annotated, heatmap, predictions, guard_result.status)
+        explanation = build_detection_gradcam(model, image, predictions, manifest["imgsz"], explanation_settings)
+        explanation_status = explanation.metadata["status"]
+        heatmap_name = f"{image_path.name}.gradcam.png"
+        metadata_name = f"{image_path.name}.gradcam.json"
+        explanation.metadata.update(
+            created_at=utc_now(), input_reference=image_path.name, input_sha256=sha256_file(image_path),
+            source_model=manifest["candidate_model"], source_model_sha256=model_hash,
+            config_sha256=manifest["config_sha256"],
+            implementation_sha256=manifest["explainability"]["implementation_sha256"],
+            overlay_artifact=f"heatmaps/{heatmap_name}", raw_artifact=None,
+        )
+        if explanation.raw_map is not None:
+            raw_name = f"{image_path.name}.gradcam.npy"
+            np.save(session["explanations"] / raw_name, explanation.raw_map, allow_pickle=False)
+            explanation.metadata["raw_artifact"] = f"explanations/{raw_name}"
+        (session["explanations"] / metadata_name).write_text(json.dumps(explanation.metadata, indent=2), encoding="utf-8")
+        heatmap = render_explanation(image, explanation, explanation_settings["overlay_alpha"])
+        panel = build_review_panel(image, annotated, heatmap, predictions, guard_result.status,
+                                   settings["display_name"], explanation_status)
         cv2.imwrite(str(session["originals"] / image_path.name), image)
         cv2.imwrite(str(session["annotated"] / image_path.name), annotated)
-        cv2.imwrite(str(session["heatmaps"] / image_path.name), heatmap)
+        cv2.imwrite(str(session["heatmaps"] / heatmap_name), heatmap)
         cv2.imwrite(str(session["panels"] / image_path.name), panel)
 
         case_id = f"{case_ref}-{index:04d}"
@@ -293,6 +314,11 @@ def run(args: argparse.Namespace) -> int:
             "review_required": True,
             "model_name": manifest["candidate_model"],
             "model_sha256": model_hash,
+            "explanation_status": explanation_status,
+            "explanation_method": explanation.metadata["method_used"],
+            "explanation_target_finding": explanation.metadata.get("target", {}).get("finding_index"),
+            "explanation_metadata": f"explanations/{metadata_name}",
+            "explanation_message": explanation.metadata["message"],
             "elapsed_ms": round((time.perf_counter() - started) * 1000.0, 2),
             "disclaimer": DISCLAIMER,
         }
@@ -312,13 +338,15 @@ def run(args: argparse.Namespace) -> int:
                     "y2": round(prediction["y2"], 2),
                 }
             )
-        log(f"{image_path.name}: findings={len(predictions)} max={maximum:.2f}% guard={guard_result.status}")
+        log(f"{image_path.name}: findings={len(predictions)} max={maximum:.2f}% guard={guard_result.status} "
+            f"gradcam={explanation_status}: {explanation.metadata['message']}")
 
     summary_fields = [
         "case_id", "filename", "processing_status", "processing_error", "prediction_present",
         "finding_count", "max_confidence_percent", "input_guard_status", "input_guard_flagged",
         "input_guard_reasons", "body_region_verified", "body_region_status", "review_required",
         "model_name", "model_sha256", "elapsed_ms", "disclaimer",
+        "explanation_status", "explanation_method", "explanation_target_finding", "explanation_metadata", "explanation_message",
     ]
     finding_fields = ["case_id", "filename", "finding_index", "class_name", "confidence_percent", "x1", "y1", "x2", "y2"]
     write_csv(session["root"] / "image_summary.csv", summary_rows, summary_fields)
@@ -333,6 +361,13 @@ def run(args: argparse.Namespace) -> int:
         "images_with_candidate_findings": sum(bool(row.get("prediction_present")) for row in summary_rows),
         "session": str(session["root"]),
         "status": "completed_experimental",
+        "model_name": settings["candidate_model"],
+        "model_sha256": model_hash,
+        "explanation_status_counts": {
+            status: sum(row.get("explanation_status") == status for row in summary_rows)
+            for status in ("GENERATED", "GENERATION_FAILED", "EMPTY_MAP", "NO_DETECTION", "DISABLED")
+        },
+        "explainability_clinically_validated": False,
         "disclaimer": DISCLAIMER,
     }
     (session["root"] / "run_summary.json").write_text(json.dumps(outcome, indent=2), encoding="utf-8")

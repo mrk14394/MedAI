@@ -84,7 +84,10 @@ def build_review_pack(session: Path, output: Path, max_cases: int = 200) -> dict
         "Review the original radiograph whenever possible. The candidate failed promotion gates, and a no-finding result does not exclude fracture.\n\n"
         "Use YES / NO / UNCERTAIN for `expert_fracture_present` and `ai_finding_correct`; YES / NO for "
         "`ai_missed_fracture`, `ai_false_positive`, and `exclude_from_analysis`; GOOD / ACCEPTABLE / POOR for `image_quality`.\n\n"
-        "Do not infer ground truth from confidence or the box-derived heatmap.\n",
+        "Do not infer ground truth from confidence, Grad-CAM, or legacy box-derived heatmaps. "
+        "Read the explanation label: Grad-CAM explains only the numbered top finding, not every box. "
+        "GENERATION_FAILED / EMPTY_MAP / NO_DETECTION do not mean normal. "
+        "Attribution colors are relative, not probabilities or lesion boundaries.\n",
         encoding="utf-8",
     )
     manifest = {

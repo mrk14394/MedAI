@@ -3,7 +3,7 @@
 Decision date: 2026-07-27
 Decision: **DO NOT PROMOTE**
 Active model remains: `wrist_merged_v4`
-Candidate retained: `wrist_v6_group_clean_yolo11s`
+Candidate evidence retained for `wrist_v6_group_clean_yolo11s`. The local candidate checkpoint was removed during storage cleanup on 2026-11-18.
 
 Both models were evaluated on the same 5,638-image v6 held-out test split at
 640 px. The v4 numbers are a contaminated historical reference because its

@@ -9,7 +9,7 @@ param(
 $ErrorActionPreference = "Stop"
 $AnatomyRoot = Split-Path -Parent $MyInvocation.MyCommand.Path
 $Python = Join-Path $env:USERPROFILE ".cache\codex-runtimes\codex-primary-runtime\dependencies\python\python.exe"
-$Evaluator = Join-Path $AnatomyRoot "scripts\evaluate_anatomy_multisource_v9.py"
+$Evaluator = Join-Path $AnatomyRoot "run_evaluate_anatomy_v9.ps1"
 $ResolvedRun = (Resolve-Path -LiteralPath $RunDir -ErrorAction Stop).Path
 $ExpectedRoot = (Resolve-Path -LiteralPath (Join-Path (Split-Path -Parent $AnatomyRoot) "shared\runs\anatomy\fracture_detection\anatomy_multisource_v9_yolo") -ErrorAction Stop).Path
 if (-not $ResolvedRun.StartsWith($ExpectedRoot + [IO.Path]::DirectorySeparatorChar, [StringComparison]::OrdinalIgnoreCase)) {
@@ -38,12 +38,8 @@ if (-not (Test-Path -LiteralPath $Weights -PathType Leaf)) {
     throw "Completed run has no governed best checkpoint: $Weights"
 }
 
-Write-Output "Training completed; opening each frozen source test cohort once."
-& $Python $Evaluator `
-    --run-dir $ResolvedRun `
-    --imgsz "$ImageSize" `
-    --batch "$Batch" `
-    --device $Device
+Write-Output "Training completed; validating and freezing threshold before the source test cohorts."
+& $Evaluator -RunDir $ResolvedRun -ImageSize $ImageSize -Batch $Batch -Device $Device
 if ($LASTEXITCODE -ne 0) {
     throw "Locked Anatomy v9 evaluation failed with exit code $LASTEXITCODE"
 }

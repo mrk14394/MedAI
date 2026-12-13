@@ -1,5 +1,18 @@
 # Explainability Modes
 
+## Anatomy V10 (2026-09-03)
+
+The Anatomy local assistant now defaults to detection-specific native Grad-CAM,
+not the legacy blurred-box renderer described below. It explains only the
+numbered highest-confidence retained detection and keeps off-box attribution.
+Generation failures and empty/no-detection cases are labelled explicitly, with
+no box-derived fallback. This is experimental attribution, not a probability
+map, segmentation, or clinical validation.
+
+See [Anatomy Grad-CAM method and verification](design/ANATOMY_GRADCAM_20260903.md).
+Other modules were not modified or revalidated by this change. The following
+legacy notes must not be used to infer the current Anatomy behavior.
+
 ## Purpose
 MedAI now exposes two explainability modes in the active `wrist/` and `tumor/` workflows.
 

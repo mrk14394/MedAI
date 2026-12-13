@@ -35,19 +35,24 @@ relaunch_with_expected_python()
 PYDEPS = SHARED_ROOT / "pydeps"
 PYDEPS_CUDA = SHARED_ROOT / "pydeps_cuda"
 
-# Keep the general scientific stack from pydeps first. pydeps_cuda is only
-# prepended briefly before importing Ultralytics/Torch so NumPy/OpenCV do not
-# accidentally load the CUDA target-install copy of NumPy.
-if PYDEPS.exists():
-    sys.path.insert(0, str(PYDEPS))
+def add_optional_dependency_path(path: Path) -> None:
+    """Append optional local dependency folders without shadowing bundled packages."""
+    try:
+        if path.exists() and str(path) not in sys.path:
+            sys.path.append(str(path))
+    except OSError:
+        # Keep runtime resilient on locked or compressed Windows folders.
+        pass
+
+
+add_optional_dependency_path(PYDEPS)
 
 import cv2
 import numpy as np
 import pandas as pd
-
-if PYDEPS_CUDA.exists():
-    sys.path.insert(0, str(PYDEPS_CUDA))
 from ultralytics import YOLO
+
+add_optional_dependency_path(PYDEPS_CUDA)
 
 
 # =============================================================================

@@ -8,7 +8,8 @@ Updated: 2026-08-31
 - Active/rollback model: `wrist_merged_v4`
 - Rejected run: `wrist_v5_clean_yolo11s` (stopped in epoch 1 after source-identity leakage audit)
 - Rejected candidate: `wrist_v6_group_clean_yolo11s` (completed 100 epochs and held-out evaluation on 2026-07-27)
-- v6 is retained as an engineering artifact but is not registered or active.
+- v6 evaluation, plots, lineage, and split provenance are retained for documentation.
+- Storage cleanup (2026-11-18) retained the v4 dataset and active best checkpoint. Historical v1/v2/v5/v6 image copies and superseded checkpoints were removed from local storage. Historical split configs, annotations and provenance remain; historical runs need their image trees and checkpoints restored before rerunning.
 
 v6 was not promoted because mAP50-95 regressed from 0.5214 to 0.4410 and
 sensitivity at specificity >= 0.90 regressed from 0.9687 to 0.9169 versus the

@@ -27,12 +27,20 @@
     "upper_percentile": 99.0,
     "edge_margin_ratio": 0.05,
     "gaussian_divisor": 7.0,
-    "overlay_alpha": 0.35,
+    "overlay_alpha": 0.42,
     "stability_check_enabled": true,
     "stability_rotation_deg": 4.0,
     "stability_brightness_shift": 0.08,
     "stability_translation_ratio": 0.03,
-    "stability_threshold": 0.55
+    "stability_threshold": 0.55,
+    "render_mode": "clinical_segments",
+    "quantize_levels": 5,
+    "min_visible_intensity": 0.18,
+    "background_dimming": 0.58,
+    "contour_threshold": 0.66,
+    "contour_thickness": 2,
+    "color_map": "turbo",
+    "explainability_mode": "non_gradcam"
   },
   "performance": {
     "cpu_mode": true,

@@ -1,0 +1,97 @@
+{
+    "risk":  {
+                 "high_threshold":  60.0,
+                 "medium_threshold":  40.0,
+                 "low_threshold":  1.0
+             },
+    "postprocess":  {
+                        "enabled":  true,
+                        "method":  "soft_nms",
+                        "confidence_threshold":  0.2,
+                        "iou_threshold":  0.25,
+                        "soft_nms_sigma":  0.5,
+                        "soft_nms_score_threshold":  0.1,
+                        "wbf_iou_threshold":  0.35,
+                        "max_detections":  4
+                    },
+    "calibration":  {
+                        "enabled":  false,
+                        "method":  "temperature_scaling",
+                        "temperature":  1.5,
+                        "alpha":  1.0,
+                        "beta":  0.0
+                    },
+    "heatmap":  {
+                    "enabled":  true,
+                    "lower_percentile":  5.0,
+                    "upper_percentile":  99.0,
+                    "edge_margin_ratio":  0.05,
+                    "gaussian_divisor":  7.0,
+                    "overlay_alpha":  0.42,
+                    "stability_check_enabled":  true,
+                    "stability_rotation_deg":  4.0,
+                    "stability_brightness_shift":  0.08,
+                    "stability_translation_ratio":  0.03,
+                    "stability_threshold":  0.55,
+                    "render_mode":  "overlay",
+                    "quantize_levels":  5,
+                    "min_visible_intensity":  0.18,
+                    "background_dimming":  0.58,
+                    "contour_threshold":  0.66,
+                    "contour_thickness":  2,
+                    "color_map":  "turbo",
+                    "explainability_mode":  "non_gradcam",
+                    "max_sigma_fraction":  0.08
+                },
+    "performance":  {
+                        "cpu_mode":  true,
+                        "prefer_onnx":  false,
+                        "enable_resize":  true,
+                        "max_dimension":  896,
+                        "normalize_contrast":  true,
+                        "save_raw_heatmap":  true,
+                        "export_onnx_on_demand":  false,
+                        "onnx_path":  "",
+                        "quantize_onnx":  false
+                    },
+    "workflow":  {
+                     "patient_id":  "BRAIN-BASELINE5-COMBINED",
+                     "enable_scan_history":  true,
+                     "review_on_any_finding":  true,
+                     "review_on_unstable_attention":  true,
+                     "suggested_next_step":  "Radiologist/clinician review advised"
+                 },
+    "_note_model_path": "Detector path is resolved from MODEL_REGISTRY.json (brain_detection_primary). Do not hardcode here.",
+    "input_folder":  "D:\\MedAI_Workspace\\MedAI\\brain\\inputs\\brain_images",
+    "output_folder":  "D:\\MedAI_Workspace\\MedAI\\brain\\outputs\\brain_baseline5_combined_demo",
+    "output_file":  "D:\\MedAI_Workspace\\MedAI\\brain\\outputs\\brain_baseline5_combined_demo\\Brain_Baseline5_Combined_Report.xlsx",
+    "metrics_file":  "D:\\MedAI_Workspace\\MedAI\\brain\\outputs\\brain_baseline5_combined_demo\\Brain_Baseline5_Combined_Metrics.json",
+    "domain_guard":  {
+                         "enabled":  true,
+                         "colorfulness_threshold":  24.0,
+                         "mean_saturation_threshold":  45.0,
+                         "high_saturation_ratio_threshold":  0.015,
+                         "suppress_low_confidence_when_flagged":  true,
+                         "suppression_confidence_threshold":  50.0
+                     },
+    "anatomical_guard":  {
+                             "enabled":  true,
+                             "cranial_bottom_ratio":  0.82,
+                             "minimum_head_area_ratio":  0.1,
+                             "edge_margin_ratio":  0.06,
+                             "edge_confidence_threshold":  0.45,
+                             "single_finding_prior":  true,
+                             "single_finding_confidence_threshold":  0.68,
+                             "single_finding_secondary_confidence_threshold":  0.25
+                         },
+    "conf":  0.08,
+    "iou":  0.65,
+    "stage2_classifier":  {
+                              "enabled":  true,
+                              "_note_model_path": "Classifier path resolved from MODEL_REGISTRY.json (brain_classification_primary). Do not hardcode here.",
+                              "device":  "cpu",
+                              "min_detector_confidence_percent":  20.0,
+                              "crop_margin_ratio":  0.1,
+                              "save_gradcam":  true
+                          }
+}

@@ -6,13 +6,209 @@
     "brain_detection_upgraded": "brain_merged_v3s",
     "brain_detection_reserve": "brain_merged_v4s",
     "brain_classification_primary": "brain_resnet18_epic_merged",
-    "wrist_detection_primary": "wrist_merged_v4",
-    "wrist_detection_reserve": "wrist_yolo11n_local"
+    "wrist_detection_primary": "wrist_merged_v4"
   },
   "candidate_models": {
-    "anatomy_detection_experimental": "anatomy_fracatlas_v8_context"
+    "anatomy_detection_experimental": "anatomy_multisource_v10_natural",
+    "anatomy_detection_reference_v9": "anatomy_multisource_v9_reference"
   },
   "models": {
+    "anatomy_multisource_v10_natural": {
+      "display_name": "Anatomy V10 natural",
+      "description": "YOLO11s multisource fracture detector — selected local application default",
+      "module": "anatomy",
+      "lifecycle": "experimental_candidate_only",
+      "promotion_status": "DO_NOT_PROMOTE",
+      "clinical_approval": false,
+      "classes": [
+        "fracture"
+      ],
+      "nc": 1,
+      "imgsz": 768,
+      "sha256": "8e896b70dc91e0775d08a3793cdc326000da06f8cad3e36c894602856f1b0bfb",
+      "weights": {
+        "pt": "runs/anatomy/fracture_detection/anatomy_v10_balanced_pilot/20260902T172427678814Z_paired_3epoch_4096draws/arms/natural/checkpoints/selected.pt",
+        "onnx": null
+      },
+      "metrics": {
+        "evaluation_role": "development_validation_only",
+        "operating_point_threshold": 0.07,
+        "macro_balanced_accuracy": 0.8708159361492926,
+        "all_validation_gates_passed": false,
+        "by_source": {
+          "fracatlas-v7": {
+            "case_count": 603,
+            "detection": {
+              "precision": 0.6031477249504142,
+              "recall": 0.4725274725274725,
+              "mAP50": 0.44683356632917337,
+              "mAP50_95": 0.19403492006145515
+            },
+            "operating_point": {
+              "threshold": 0.07,
+              "image_tp": 57,
+              "image_fp": 39,
+              "image_tn": 482,
+              "image_fn": 25,
+              "sensitivity": 0.6951219512195121,
+              "specificity": 0.9251439539347409,
+              "image_precision": 0.59375,
+              "negative_predictive_value": 0.9506903353057199,
+              "balanced_accuracy": 0.8101329525771266,
+              "normal_fp_per_image": 0.09404990403071017,
+              "box_tp": 53,
+              "box_fp": 142,
+              "box_fn": 38,
+              "box_precision_iou50": 0.2717948717948718,
+              "box_recall_iou50": 0.5824175824175825,
+              "box_f2_iou50": 0.47406082289803225
+            },
+            "gate_results": {
+              "recall": true,
+              "mAP50_95": true,
+              "sensitivity": false,
+              "specificity": true
+            },
+            "all_gates_passed": false
+          },
+          "grazpedwri-dx": {
+            "case_count": 2950,
+            "detection": {
+              "precision": 0.8856958213351336,
+              "recall": 0.7916926920674578,
+              "mAP50": 0.8911589353512249,
+              "mAP50_95": 0.5048478665506126
+            },
+            "operating_point": {
+              "threshold": 0.07,
+              "image_tp": 1941,
+              "image_fp": 112,
+              "image_tn": 855,
+              "image_fn": 42,
+              "sensitivity": 0.9788199697428139,
+              "specificity": 0.8841778697001034,
+              "image_precision": 0.9454456892352655,
+              "negative_predictive_value": 0.9531772575250836,
+              "balanced_accuracy": 0.9314989197214587,
+              "normal_fp_per_image": 0.18304033092037228,
+              "box_tp": 2892,
+              "box_fp": 2042,
+              "box_fn": 310,
+              "box_precision_iou50": 0.5861370085123632,
+              "box_recall_iou50": 0.9031855090568395,
+              "box_f2_iou50": 0.8150152181264796
+            },
+            "gate_results": {
+              "recall": true,
+              "mAP50_95": true,
+              "sensitivity": true,
+              "specificity": false
+            },
+            "all_gates_passed": false
+          }
+        }
+      },
+      "dataset": "anatomy_multisource_v9_yolo",
+      "notes": "User-selected local experimental use/reference only. Validation gates remain unmet. No negative result excludes fracture. Not clinical approval."
+    },
+    "anatomy_multisource_v9_reference": {
+      "display_name": "Anatomy V9 reference",
+      "description": "YOLO11s multisource fracture detector — comparison reference",
+      "module": "anatomy",
+      "lifecycle": "experimental_candidate_only",
+      "promotion_status": "DO_NOT_PROMOTE",
+      "clinical_approval": false,
+      "classes": [
+        "fracture"
+      ],
+      "nc": 1,
+      "imgsz": 768,
+      "sha256": "78cf62897557c331996642396bf6f4dc4966a92faf9e4e0e7a86243a5c7d523b",
+      "weights": {
+        "pt": "runs/anatomy/fracture_detection/anatomy_multisource_v9_yolo/20260901T072658Z_yolo11s_img768/checkpoints/best.pt",
+        "onnx": null
+      },
+      "metrics": {
+        "evaluation_role": "development_validation_only",
+        "operating_point_threshold": 0.07,
+        "macro_balanced_accuracy": 0.8692708458611356,
+        "all_validation_gates_passed": false,
+        "by_source": {
+          "fracatlas-v7": {
+            "case_count": 603,
+            "detection": {
+              "precision": 0.5523334774659038,
+              "recall": 0.42857142857142855,
+              "mAP50": 0.43859006307815585,
+              "mAP50_95": 0.1990807963221567
+            },
+            "operating_point": {
+              "threshold": 0.07,
+              "image_tp": 59,
+              "image_fp": 39,
+              "image_tn": 482,
+              "image_fn": 23,
+              "sensitivity": 0.7195121951219512,
+              "specificity": 0.9251439539347409,
+              "image_precision": 0.6020408163265306,
+              "negative_predictive_value": 0.9544554455445544,
+              "balanced_accuracy": 0.8223280745283461,
+              "normal_fp_per_image": 0.09980806142034548,
+              "box_tp": 53,
+              "box_fp": 144,
+              "box_fn": 38,
+              "box_precision_iou50": 0.26903553299492383,
+              "box_recall_iou50": 0.5824175824175825,
+              "box_f2_iou50": 0.4723707664884136
+            },
+            "gate_results": {
+              "recall": true,
+              "mAP50_95": true,
+              "sensitivity": false,
+              "specificity": true
+            },
+            "all_gates_passed": false
+          },
+          "grazpedwri-dx": {
+            "case_count": 2950,
+            "detection": {
+              "precision": 0.8924563276552312,
+              "recall": 0.7960649594003748,
+              "mAP50": 0.8946746298687385,
+              "mAP50_95": 0.5105006534626394
+            },
+            "operating_point": {
+              "threshold": 0.07,
+              "image_tp": 1946,
+              "image_fp": 144,
+              "image_tn": 823,
+              "image_fn": 37,
+              "sensitivity": 0.9813414019162885,
+              "specificity": 0.8510858324715616,
+              "image_precision": 0.9311004784688995,
+              "negative_predictive_value": 0.9569767441860465,
+              "balanced_accuracy": 0.916213617193925,
+              "normal_fp_per_image": 0.23164426059979318,
+              "box_tp": 2927,
+              "box_fp": 2236,
+              "box_fn": 275,
+              "box_precision_iou50": 0.5669184582607012,
+              "box_recall_iou50": 0.9141161773891318,
+              "box_f2_iou50": 0.8143675922319292
+            },
+            "gate_results": {
+              "recall": true,
+              "mAP50_95": true,
+              "sensitivity": true,
+              "specificity": false
+            },
+            "all_gates_passed": false
+          }
+        }
+      },
+      "dataset": "anatomy_multisource_v9_yolo",
+      "notes": "User-selected local experimental use/reference only. Validation gates remain unmet. No negative result excludes fracture. Not clinical approval."
+    },
     "anatomy_fracatlas_v8_context": {
       "description": "YOLO11s FracAtlas v8 context-crop fracture-localization candidate",
       "lifecycle": "experimental_candidate_only",
@@ -286,89 +482,6 @@
       "training_images": 20832,
       "updated": "2026-06-14",
       "notes": "Active rollback baseline. The clean v6 candidate completed evaluation and was rejected for sensitivity/localization regression. v5 and historical v4 metrics are not uncontaminated clinical evidence. Source v4 contains 7,876/20,832 empty-label training images (37.8%), not 1.75%."
-    },
-    "wrist_merged_v3": {
-      "description": "YOLO11s wrist fracture detector \u00e2\u20ac\u201d merged dataset v3, img640, EarlyStopping patience=30",
-      "classes": [
-        "fracture"
-      ],
-      "nc": 1,
-      "imgsz": 640,
-      "metrics": {
-        "best_epoch": 55,
-        "total_epochs": 90,
-        "early_stopping": true,
-        "mAP50": 0.8992,
-        "mAP50_95": 0.4994,
-        "precision": 0.8909,
-        "recall": 0.8195
-      },
-      "weights": {
-        "pt": "D:/MedAI_Workspace/MedAI/shared/runs/detect/wrist_merged_v3/weights/best.pt",
-        "onnx": null
-      },
-      "dataset": "wrist_merged_v3",
-      "training_images": 3876,
-      "instances": 3983,
-      "updated": "2026-06-10",
-      "notes": "Best epoch 55/90 (EarlyStopping patience=30, plateau ~epoch 55-60). Previous primary: wrist_yolo11s_recall_img768 (mAP50=0.887). mAP50-95 gain +0.049. Precision-biased: P-R gap 0.071 \u00e2\u20ac\u201d recall-priority fine-tune recommended for v4."
-    },
-    "wrist_yolo11s_recall_img768": {
-      "description": "YOLO11s wrist fracture detector \u00e2\u20ac\u201d recall-focused training at img768 [superseded by wrist_merged_v3]",
-      "classes": [
-        "fracture"
-      ],
-      "nc": 1,
-      "imgsz": 768,
-      "metrics": {
-        "mAP50": 0.887,
-        "mAP50_95": 0.45,
-        "precision": 0.876,
-        "recall": 0.826
-      },
-      "weights": {
-        "pt": "runs/detect/runs/detect/wrist_yolo11s_recall_img768/weights/best.pt",
-        "onnx": null
-      },
-      "notes": "Superseded by wrist_merged_v3 as primary. Retained as reserve reference baseline."
-    },
-    "wrist_yolo11n_local": {
-      "description": "YOLO11n wrist fracture detector \u00e2\u20ac\u201d lightweight local model",
-      "classes": [
-        "fracture"
-      ],
-      "nc": 1,
-      "imgsz": 640,
-      "metrics": {
-        "mAP50": null,
-        "mAP50_95": null,
-        "precision": null,
-        "recall": null
-      },
-      "weights": {
-        "pt": "runs/detect/runs/detect/wrist_yolo11n_local/weights/best.pt",
-        "onnx": null
-      },
-      "notes": "Reserve wrist fracture model. Lightweight YOLO11n."
-    },
-    "wrist_yolo11s_recall_img960": {
-      "description": "YOLO11s wrist fracture detector \u00e2\u20ac\u201d high-res training at img960",
-      "classes": [
-        "fracture"
-      ],
-      "nc": 1,
-      "imgsz": 960,
-      "metrics": {
-        "mAP50": null,
-        "mAP50_95": null,
-        "precision": null,
-        "recall": null
-      },
-      "weights": {
-        "pt": "runs/detect/runs/detect/wrist_yolo11s_recall_img960/weights/best.pt",
-        "onnx": null
-      },
-      "notes": "High-res wrist model. Larger file (76MB). Reserve candidate."
     }
   },
   "wrist_detection_primary": {

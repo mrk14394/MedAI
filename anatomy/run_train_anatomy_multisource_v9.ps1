@@ -15,7 +15,7 @@ $Python = Join-Path $env:USERPROFILE ".cache\codex-runtimes\codex-primary-runtim
 $Dataset = Join-Path $MedRoot "datasets\anatomy_multisource_v9_yolo"
 $Builder = Join-Path $AnatomyRoot "scripts\build_anatomy_multisource_v9.py"
 $Trainer = Join-Path $AnatomyRoot "scripts\train_anatomy_multisource_v9.py"
-$Evaluator = Join-Path $AnatomyRoot "scripts\evaluate_anatomy_multisource_v9.py"
+$Evaluator = Join-Path $AnatomyRoot "run_evaluate_anatomy_v9.ps1"
 $RunFamily = Join-Path $MedRoot "shared\runs\anatomy\fracture_detection\anatomy_multisource_v9_yolo"
 
 if (-not (Test-Path -LiteralPath $Python -PathType Leaf)) {
@@ -55,8 +55,8 @@ $LatestRun = Get-ChildItem -LiteralPath $RunFamily -Directory |
 if (-not $LatestRun) {
     throw "Training completed without a governed best checkpoint under $RunFamily"
 }
-Write-Output "[evaluate] Running the locked FracAtlas and GRAZ test cohorts once"
-& $Python $Evaluator --run-dir $LatestRun.FullName --imgsz "$ImageSize" --batch "$Batch" --device $Device
+Write-Output "[evaluate] Full validation and threshold freeze, then locked FracAtlas and GRAZ cohorts"
+& $Evaluator -RunDir $LatestRun.FullName -ImageSize $ImageSize -Batch $Batch -Device $Device
 if ($LASTEXITCODE -ne 0) {
     throw "Anatomy v9 locked evaluation failed with exit code $LASTEXITCODE"
 }

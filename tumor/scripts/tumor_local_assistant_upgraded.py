@@ -41,17 +41,26 @@ if str(SHARED_ROOT) not in sys.path:
 PYDEPS = SHARED_ROOT / "pydeps"
 PYDEPS_CUDA = SHARED_ROOT / "pydeps_cuda"
 
-if PYDEPS.exists():
-    sys.path.insert(0, str(PYDEPS))
+def add_optional_dependency_path(path: Path) -> None:
+    """Append optional local dependency folders without shadowing bundled packages."""
+    try:
+        if path.exists() and str(path) not in sys.path:
+            sys.path.append(str(path))
+    except OSError:
+        # Keep runtime resilient on locked or compressed Windows folders.
+        pass
+
+
+add_optional_dependency_path(PYDEPS)
 
 import cv2
 import numpy as np
 import pandas as pd
-
-if PYDEPS_CUDA.exists():
-    sys.path.insert(0, str(PYDEPS_CUDA))
 from ultralytics import YOLO
 
+add_optional_dependency_path(PYDEPS_CUDA)
+
+from medai_extensions.gradcam_tools import build_explainability_heatmap
 from medai_extensions.heatmap_tools import (
     HeatmapConfig,
     HeatmapQuality,
@@ -193,6 +202,14 @@ def load_runtime_config(base: PipelineConfig) -> PipelineConfig:
         stability_brightness_shift=float(heat_raw.get("stability_brightness_shift", base.heatmap.stability_brightness_shift)),
         stability_translation_ratio=float(heat_raw.get("stability_translation_ratio", base.heatmap.stability_translation_ratio)),
         stability_threshold=float(heat_raw.get("stability_threshold", base.heatmap.stability_threshold)),
+        explainability_mode=str(heat_raw.get("explainability_mode", base.heatmap.explainability_mode)),
+        render_mode=str(heat_raw.get("render_mode", base.heatmap.render_mode)),
+        quantize_levels=int(heat_raw.get("quantize_levels", base.heatmap.quantize_levels)),
+        min_visible_intensity=float(heat_raw.get("min_visible_intensity", base.heatmap.min_visible_intensity)),
+        background_dimming=float(heat_raw.get("background_dimming", base.heatmap.background_dimming)),
+        contour_threshold=float(heat_raw.get("contour_threshold", base.heatmap.contour_threshold)),
+        contour_thickness=int(heat_raw.get("contour_thickness", base.heatmap.contour_thickness)),
+        color_map=str(heat_raw.get("color_map", base.heatmap.color_map)),
     )
     merged["performance"] = PerformanceConfig(
         cpu_mode=bool(perf_raw.get("cpu_mode", base.performance.cpu_mode)),
@@ -436,8 +453,8 @@ def annotate_image(
         draw_text_shadow(annotated, f"{style['label']} | {conf_pct:.2f}%", (x1, max(20, y1 - 6)), scale=0.46)
 
     overall_risk = classify_risk(max((confidence_to_percent(pred) for pred in predictions), default=0.0), config.risk)
-    raw_heatmap = render_raw_heatmap(heatmap)
-    heatmap_overlay = render_heatmap_overlay(annotated, heatmap, config.heatmap.overlay_alpha)
+    raw_heatmap = render_raw_heatmap(heatmap, config.heatmap)
+    heatmap_overlay = render_heatmap_overlay(annotated, heatmap, config.heatmap)
 
     place_text_top_left(annotated, f"Overall: {RISK_STYLES[overall_risk]['label']}", 0)
     place_text_top_left(annotated, f"Confidence: {max((confidence_to_percent(pred) for pred in predictions), default=0.0):.2f}%", 1)
@@ -445,7 +462,7 @@ def annotate_image(
     place_text_top_left(annotated, "AI-assisted finding only; clinician review required", 3, scale=0.44)
     if quality.review_needed:
         draw_text_shadow(annotated, "ATTENTION UNSTABLE", (16, 24 + 4 * 18), scale=0.52)
-    place_text_top_left(heatmap_overlay, "Heatmap Overlay", 4)
+    place_text_top_left(heatmap_overlay, f"Explainability: {config.heatmap.explainability_mode}", 4)
     return annotated, heatmap_overlay, raw_heatmap
 
 
@@ -664,6 +681,7 @@ def run_pipeline(config: PipelineConfig) -> None:
     log(f"NumPy: {np.__version__}")
     log(f"OpenCV: {cv2.__version__}")
     log(f"Log file: {log_file}")
+    log(f"Explainability requested: {config.heatmap.explainability_mode}")
     log(f"Model path: {config.model_path}")
     log(f"Input folder: {config.input_folder}")
     log(f"Session output: {session['session_root']}")
@@ -700,7 +718,21 @@ def run_pipeline(config: PipelineConfig) -> None:
             predictions, _meta = run_local_inference(model, image, config, log)
             predictions = postprocess_predictions(predictions, config.postprocess, log)
             predictions = calibrate_predictions(predictions, config.calibration, log)
-            heatmap = build_compact_heatmap(image.shape, predictions, config.heatmap)
+            explainability = build_explainability_heatmap(
+                config.heatmap.explainability_mode,
+                lambda: build_compact_heatmap(image.shape, predictions, config.heatmap),
+                model=model,
+                image=image,
+                predictions=predictions,
+                heatmap_config=config.heatmap,
+                performance_config=config.performance,
+                model_backend=resolve_model_backend_label(config.model_path),
+                inference_imgsz=config.imgsz,
+            )
+            heatmap = explainability.heatmap
+            explainability_used = explainability.mode_used
+            if explainability.warning:
+                log(f"[WARN] {explainability.warning}")
             quality = evaluate_heatmap_quality(image, heatmap, stability_predictor, config.heatmap)
             annotated, heatmap_overlay, raw_heatmap = annotate_image(image, predictions, config, quality, heatmap)
 
@@ -724,12 +756,16 @@ def run_pipeline(config: PipelineConfig) -> None:
                 )
             )
             summary = image_level_summary(filename, predictions, config, quality, session["patient_id"], session["timestamp"])
+            summary["explainability_requested"] = config.heatmap.explainability_mode
+            summary["explainability_used"] = explainability_used
+            summary["explainability_warning"] = explainability.warning or ""
             image_rows.append(summary)
             write_json(Path(session["summary_dir"]) / f"{Path(filename).stem}.json", summary)
 
             log(
                 f"[INFO] findings={len(predictions)} | max_conf={summary['max_confidence_percent']}% | "
-                f"stability={summary['attention_stability_label']} ({summary['attention_stability_score']})"
+                f"stability={summary['attention_stability_label']} ({summary['attention_stability_score']}) | "
+                f"explainability={config.heatmap.explainability_mode}->{explainability_used}"
             )
         except Exception as exc:
             log(f"[ERROR] Failed on {filename}: {exc}")
@@ -760,6 +796,7 @@ def run_pipeline(config: PipelineConfig) -> None:
         write_json(metrics_path, metrics)
 
     log("=== REPORT ===")
+    log(f"Explainability mode requested: {config.heatmap.explainability_mode}")
     log(f"Saved report: {report_path}")
     log(f"Annotated images: {session['session_root']}")
     log(f"Heatmaps: {session['heatmap_dir']}")

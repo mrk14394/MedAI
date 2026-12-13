@@ -1,4 +1,10 @@
 {
+  "model_selector": {
+    "mode": "pt",
+    "pt_path": "C:\\Users\\USER\\Desktop\\MEDAI\\shared\\runs\\detect\\medical5_yolo11n_clinical\\weights\\best.pt",
+    "onnx_path": "C:\\Users\\USER\\Desktop\\MEDAI\\shared\\runs\\detect\\medical5_yolo11n_clinical\\weights\\best.onnx",
+    "onnx_int8_path": "C:\\Users\\USER\\Desktop\\MEDAI\\shared\\runs\\detect\\medical5_yolo11n_clinical\\weights\\best_int8.onnx"
+  },
   "risk": {
     "high_threshold": 60.0,
     "medium_threshold": 40.0,
@@ -7,12 +13,12 @@
   "postprocess": {
     "enabled": true,
     "method": "soft_nms",
-    "confidence_threshold": 0.12,
-    "iou_threshold": 0.3,
+    "confidence_threshold": 0.1,
+    "iou_threshold": 0.25,
     "soft_nms_sigma": 0.5,
-    "soft_nms_score_threshold": 0.05,
+    "soft_nms_score_threshold": 0.03,
     "wbf_iou_threshold": 0.35,
-    "max_detections": 12
+    "max_detections": 8
   },
   "heatmap": {
     "enabled": true,
@@ -20,12 +26,20 @@
     "upper_percentile": 99.0,
     "edge_margin_ratio": 0.05,
     "gaussian_divisor": 7.0,
-    "overlay_alpha": 0.35,
+    "overlay_alpha": 0.42,
     "stability_check_enabled": true,
     "stability_rotation_deg": 4.0,
     "stability_brightness_shift": 0.08,
     "stability_translation_ratio": 0.03,
-    "stability_threshold": 0.55
+    "stability_threshold": 0.55,
+    "render_mode": "clinical_segments",
+    "quantize_levels": 5,
+    "min_visible_intensity": 0.18,
+    "background_dimming": 0.58,
+    "contour_threshold": 0.66,
+    "contour_thickness": 2,
+    "color_map": "turbo",
+    "explainability_mode": "gradcam"
   },
   "performance": {
     "cpu_mode": true,
@@ -35,7 +49,7 @@
     "normalize_contrast": true,
     "save_raw_heatmap": true,
     "export_onnx_on_demand": false,
-    "onnx_path": "",
+    "onnx_path": "C:\\Users\\USER\\Desktop\\MEDAI\\shared\\runs\\detect\\medical5_yolo11n_clinical\\weights\\best_int8.onnx",
     "quantize_onnx": false
   },
   "workflow": {
@@ -44,6 +58,12 @@
     "review_on_any_finding": true,
     "review_on_unstable_attention": true,
     "suggested_next_step": "Radiologist/clinician review advised"
+  },
+  "review_rules": {
+    "review_on_no_finding": false,
+    "review_on_low_confidence": true,
+    "low_confidence_threshold": 70.0,
+    "review_on_multiple_findings": true,
+    "multiple_finding_threshold": 2
   }
 }
-

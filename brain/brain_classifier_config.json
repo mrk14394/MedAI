@@ -1,0 +1,9 @@
+{
+  "input_folder": "D:\\MedAI_Workspace\\MedAI\\brain\\inputs\\brain_images",
+  "output_folder": "D:\\MedAI_Workspace\\MedAI\\brain\\outputs\\brain_classifier_results",
+  "output_file": "D:\\MedAI_Workspace\\MedAI\\brain\\outputs\\brain_classifier_results\\Brain_Classifier_Report.xlsx",
+  "device": "cpu",
+  "explainability_mode": "gradcam",
+  "save_gradcam": true,
+  "patient_id": "BRAIN-CLASSIFIER-DEMO"
+}

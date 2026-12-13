@@ -8,6 +8,7 @@ import hashlib
 import io
 import json
 import re
+import struct
 import zipfile
 from collections import Counter
 from dataclasses import dataclass
@@ -61,6 +62,49 @@ def file_sha256(path: Path) -> str:
         for chunk in iter(lambda: handle.read(8 * 1024 * 1024), b""):
             digest.update(chunk)
     return digest.hexdigest()
+
+
+def verified_appledouble_sidecar(
+    archive: zipfile.ZipFile, member: str, referenced_images: set[str]
+) -> bool:
+    """Recognize bounded AppleDouble metadata, never ignore a file by name alone.
+
+    RFC 1740 appendices A/B describe the big-endian header and entry table.
+    Only sidecars of CSV-referenced images are eligible. Unknown, malformed,
+    oversized or orphan files remain audit errors; the ZIP is never modified.
+    """
+    path = PurePosixPath(member)
+    if not path.name.startswith("._"):
+        return False
+    counterpart = str(path.with_name(path.name[2:]))
+    if counterpart not in referenced_images:
+        return False
+    info = archive.getinfo(member)
+    if not 26 <= info.file_size <= 1024 * 1024:
+        return False
+    payload = archive.read(member)  # bounded above; also checks this member's CRC
+    magic, version, _filler, count = struct.unpack(">II16sH", payload[:26])
+    if magic != 0x00051607 or version != 0x00020000 or count == 0:
+        return False
+    table_end = 26 + 12 * count
+    if table_end > len(payload):
+        return False
+    identifiers: set[int] = set()
+    ranges: list[tuple[int, int]] = []
+    for index in range(count):
+        entry_id, offset, length = struct.unpack_from(">III", payload, 26 + 12 * index)
+        # AppleDouble excludes the data fork (ID 1). Do not hide embedded images.
+        if entry_id in {0, 1} or entry_id in identifiers:
+            return False
+        identifiers.add(entry_id)
+        if offset < table_end or offset + length > len(payload):
+            return False
+        if length:
+            ranges.append((offset, offset + length))
+    ranges.sort()
+    if any(left[1] > right[0] for left, right in zip(ranges, ranges[1:])):
+        return False
+    return True
 
 
 def csv_rows(archive: zipfile.ZipFile, member: str) -> list[list[str]]:
@@ -206,7 +250,12 @@ def audit_archive(
             raise ValueError(f"MURA patient overlap across train/valid: {overlap[:10]}")
         image_set = {record.image_path for record in records}
         png_members = {name for name in archive_members if name.lower().endswith(".png")}
-        unreferenced_png = sorted(png_members - image_set)
+        ignored_sidecars = sorted(
+            name for name in png_members - image_set
+            if verified_appledouble_sidecar(archive, name, image_set)
+        )
+        image_png_members = png_members - set(ignored_sidecars)
+        unreferenced_png = sorted(image_png_members - image_set)
         if unreferenced_png:
             raise ValueError(f"archive PNG files absent from official image CSVs: {unreferenced_png[:5]}")
 
@@ -218,7 +267,11 @@ def audit_archive(
             "archive_sha256": digest,
             "expected_sha256": expected_sha256 or None,
             "archive_entries": len(entries),
-            "png_entries": len(png_members),
+            "png_entries": len(image_png_members),
+            "png_name_entries_including_metadata": len(png_members),
+            "ignored_appledouble_sidecar_count": len(ignored_sidecars),
+            "ignored_appledouble_sidecars": ignored_sidecars,
+            "sidecar_policy": "Only structurally verified AppleDouble v2 metadata belonging to a CSV-referenced image is excluded from the image index; original ZIP unchanged.",
             "encrypted_entries": 0,
             "unsafe_path_entries": 0,
             "case_collisions": 0,

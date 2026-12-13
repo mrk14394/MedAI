@@ -249,8 +249,8 @@
       "module": "anatomy",
       "lifecycle": "experimental_candidate_only",
       "declared_tooling_stage": "3.5 experimental tooling ready",
-      "evidence_stage": "2 rejected technical candidate; expert feedback absent",
-      "governance_decision": "v8 is registered only as an experimental candidate; DO NOT PROMOTE",
+      "evidence_stage": "development validation only; gates unmet; expert feedback absent",
+      "governance_decision": "V10 natural selected for local experimental use; V9 retained as reference; validation gates unmet; not clinically approved",
       "parity_score": {
         "available": 9,
         "target": 12,
@@ -268,22 +268,22 @@
         "model_governance": {
           "status": "available",
           "details": [
-            "candidate role anatomy_detection_experimental: anatomy_fracatlas_v8_context (weight present)",
+            "candidate role anatomy_detection_experimental: anatomy_multisource_v10_natural (weight present)",
             "Candidate registry is intentionally separate from active_models; promotion remains prohibited"
           ]
         },
         "reproducible_provenance": {
           "status": "available",
           "details": [
-            "datasets/fracatlas_v8_context_yolo/provenance.json: present",
-            "anatomy/ANATOMY_FRACATLAS_V8_CONTEXT_QC.md: present"
+            "shared/runs/anatomy/fracture_detection/anatomy_v10_balanced_pilot/20260902T172427678814Z_paired_3epoch_4096draws/config/protocol.json: present",
+            "docs/design/ANATOMY_V10_PILOT_PROTOCOL_20260903.md: present"
           ]
         },
         "technical_evaluation": {
           "status": "available",
           "details": [
-            "anatomy/evaluations/fracatlas_v8_context_yolo11s_test/evaluation_summary.json: present",
-            "anatomy/evaluations/fracatlas_v8_context_yolo11s_test/operating_points.csv: present"
+            "shared/runs/anatomy/fracture_detection/anatomy_v10_balanced_pilot/20260902T172427678814Z_paired_3epoch_4096draws/arms/natural/evaluation/epoch_001/grouped_validation.json: present",
+            "shared/runs/anatomy/fracture_detection/anatomy_v10_balanced_pilot/20260902T172427678814Z_paired_3epoch_4096draws/metrics/comparison.json: present"
           ]
         },
         "engineering_qa": {
