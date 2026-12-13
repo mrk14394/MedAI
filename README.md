@@ -1,5 +1,9 @@
 ﻿# MedAI
 
+## Model benchmarks
+
+[MedAI vs external models](docs/benchmarks/20261214/) compares six released checkpoints with published benchmarks and public models on matched test cohorts. [Selected checkpoints](release/models/).
+
 ## Primary Workflow
 
 brain/ is now the primary folder for brain imaging work.
