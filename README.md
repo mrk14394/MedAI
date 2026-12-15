@@ -2,7 +2,11 @@
 
 ## Model benchmarks
 
-[MedAI vs external models](docs/benchmarks/20261214/) compares six released checkpoints with published benchmarks and public models on matched test cohorts. [Selected checkpoints](release/models/).
+MedAI is a deep-learning system for 2D medical image analysis in research. It combines medical image preprocessing, bounding-box detection of findings on brain MRI and musculoskeletal radiographs, and brain MRI slice classification. The benchmarked models produce bounding boxes or class predictions. Selected workflows also provide heatmaps for review. Pixel-level segmentation is a separate research direction.
+
+[External model benchmark (English and Thai)](docs/benchmarks/20261214/) documents the protocols, results, and limitations for six checkpoints. [Model weights](release/models/) · [Model registry](shared/MODEL_REGISTRY.json)
+
+**ภาษาไทย** MedAI เป็นระบบวิจัยที่ใช้การเรียนรู้เชิงลึกเพื่อวิเคราะห์ภาพทางการแพทย์สองมิติ โดยเตรียมภาพก่อนประมวลผล ตรวจจับตำแหน่งสิ่งที่พบใน MRI สมองและภาพรังสีระบบกระดูกและกล้ามเนื้อด้วยกรอบ และจำแนกประเภทภาพ MRI สมองรายภาพ บางขั้นตอนแสดง heatmap เพื่อช่วยทบทวนผล ส่วนการแบ่งขอบเขตระดับพิกเซลเป็นแนวทางวิจัยเพิ่มเติม
 
 ## Primary Workflow
 
